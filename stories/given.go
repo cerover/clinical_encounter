@@ -1,15 +1,19 @@
 //go:build !wasm
 
 // Package stories trae las historias de usuario de la ficha clínica y la agenda del día del doctor
-// (H-ENCOUNTER-01..05). Corre con webtyp.com/apptest contra la app real.
+// (H-ENCOUNTER-01..09). Corre con webtyp.com/apptest contra la app real.
 package stories
 
 import (
 	"time"
 
+	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	encounterui "github.com/veltylabs/clinical_encounter/ui"
 	"webtyp.com/apptest"
 	"webtyp.com/components/selectsearch"
+	"webtyp.com/components/targetlist"
 	"webtyp.com/lang"
+	"webtyp.com/widget"
 )
 
 const crudToggle = "cv-crudtoggle"
@@ -20,6 +24,8 @@ var (
 	textConfirmAtReception = lang.Translate("confirm it at reception to attend").String()
 	textNoRecords          = lang.Translate("Choose a patient from today's agenda; if they have no records yet, press + to create the first one").String()
 	textSaveRecordFirst    = lang.Translate("Save the record first").String()
+	textSavedHere          = lang.Translate("Saved on this device").String()
+	textAllSynced          = lang.Translate("All synced").String()
 )
 
 // samplePhoto es una foto PNG mínima (1×1) y sampleReport un PDF mínimo: lo que el doctor elige en «Adjuntos».
@@ -37,10 +43,11 @@ type Given struct {
 	AddService             func(admin *apptest.Session, sku, name, price string)
 	AddProfessionalWithPC  func(admin *apptest.Session, rut, name, specialty string)
 	GiveRole               func(admin *apptest.Session, personName, roleName string)
-	EnableForStaff         func(admin *apptest.Session, durationMin string)
+	EnableForStaff         func(admin *apptest.Session, service, durationMin string)
 	EnableStaffDay         func(admin *apptest.Session, weekday int)
 	AddPatient             func(admin *apptest.Session, rut, name string)
 	BookSlot               func(admin *apptest.Session, specialty, service, professional, dateYYYYMMDD, hourHHMM, patientRut, patientName string, confirm bool)
+	UseFormForService      func(admin *apptest.Session, service, formKind string) // la reserva del servicio abre ese formulario (service_form)
 	SignIn                 func(ses *apptest.Session, rut, personName string)
 	PractitionerRole       string
 	Timezone               string
@@ -56,6 +63,8 @@ var All = apptest.Stories[Given]{
 	PrivacyBlocksPatientNotInAgenda,
 	PatientWithoutRecordsSaysHowToStart,
 	AttachmentsShowAsTilesAndCrossRemoves,
+	FormChosenByTheBookedService,
+	OfflineCutAndServerRestartStillConverge,
 }
 
 func todayInZone(tz string) (dateYYYYMMDD string, weekday int) {
@@ -80,9 +89,23 @@ func setUpDoctorWithTodaySchedule(admin *apptest.Session, g Given) (todayDate st
 	g.AddService(admin, "MD001", "Consulta médica", "25000")
 	g.AddProfessionalWithPC(admin, "12345678-5", "Dra. Ana Rojas", "Medicina general")
 	g.GiveRole(admin, "Dra. Ana Rojas", g.PractitionerRole)
-	g.EnableForStaff(admin, "30")
+	g.EnableForStaff(admin, "Consulta médica", "30")
 	g.EnableStaffDay(admin, todayWD)
 	return todayDate
 }
 
 var clsSsOption = selectsearch.ClsSsOption
+
+var clsTargetRow = targetlist.NameTargetList.Class(targetlist.PartRow)
+
+// UseFormForServiceOnScreen: la administradora abre «Formulario por servicio», agrega una fila con el formulario y el
+// servicio (por su nombre) y espera verla en la lista. La app lo pasa como Given.UseFormForService.
+func UseFormForServiceOnScreen(admin *apptest.Session, service, formKind string) {
+	admin.OpenScreen(encounterui.ServiceFormsID)
+	admin.FindButton(crudToggle).Click()
+	admin.FindButton(crudToggle).ExpectState(widget.Open)
+	admin.ChooseOptionWithText(clinicalencounter.ServiceForm_.FormKind, encounterui.FormLabel(formKind))
+	admin.ChooseOptionWithText(clinicalencounter.ServiceForm_.ServiceId, service)
+	admin.Find(clsTargetRow).WithText(service).ExpectVisible()
+	admin.FindButton(crudToggle).Click()
+}
