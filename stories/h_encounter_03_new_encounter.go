@@ -10,11 +10,12 @@ import (
 	"webtyp.com/widget"
 )
 
-// NewEncounterPreFillsDoctorAndPatient: ficha nueva trae doctor y paciente puestos; al guardar aparece en la lista y
-// al elegirla se llena el formulario.
+// NewEncounterPreFillsDoctorAndPatient: la ficha nueva no pide lo que el sistema ya sabe (paciente, doctor, reserva,
+// servicio, estado): el doctor solo escribe la atención; al guardar aparece en la lista con su doctor y al elegirla se
+// llena el formulario.
 var NewEncounterPreFillsDoctorAndPatient = apptest.Story[Given]{
 	ID:   "H-ENCOUNTER-03",
-	Says: "Ficha nueva trae doctor y paciente puestos; al guardar aparece en la lista y al elegirla se llena el formulario",
+	Says: "Ficha nueva no pide paciente, doctor ni estado: el doctor solo escribe la atención; al guardar aparece en la lista con su doctor y al elegirla se llena el formulario",
 	Run: func(app *apptest.RunningApp, g Given) {
 		admin := app.NewSession()
 		g.SetUpAdmin(admin)
@@ -28,17 +29,26 @@ var NewEncounterPreFillsDoctorAndPatient = apptest.Story[Given]{
 		doc.OpenScreen(encounterui.ID)
 		doc.Find(clsSsOption).WithText("Camila Soto").Click()
 
-		doc.FindButton(crudToggle).Click()
+		// Elegir la reserva abre su ficha nueva (D30): sin pulsar «+»; el botón ya ofrece deshacer.
 		doc.FindButton(crudToggle).ExpectState(widget.Open)
-		// El sistema prellenó doctor y paciente; el doctor solo escribe el motivo y diagnóstico.
-		doc.FindField(clinicalencounter.MedicalHistory_.DoctorNameSnapshot).ExpectValue("Dra. Ana Rojas")
-		doc.FindField(clinicalencounter.MedicalHistory_.PatientNameSnapshot).ExpectValue("Camila Soto")
+		// Lo que el sistema ya sabe no se pide: el paciente está arriba, en el selector; el doctor es quien atiende. El
+		// CIE-10 tampoco: se pedirá con la licencia médica electrónica.
+		for _, known := range []string{
+			clinicalencounter.MedicalHistory_.PatientId, clinicalencounter.MedicalHistory_.DoctorId,
+			clinicalencounter.MedicalHistory_.ReservationId, clinicalencounter.MedicalHistory_.ServiceId,
+			clinicalencounter.MedicalHistory_.Status, clinicalencounter.MedicalHistory_.PatientNameSnapshot,
+			clinicalencounter.MedicalHistory_.DoctorNameSnapshot, clinicalencounter.MedicalHistory_.DoctorSpecialtySnapshot,
+			clinicalencounter.MedicalHistory_.Cie10Code,
+		} {
+			doc.FindField(known).ExpectGone()
+		}
 		doc.FillField(clinicalencounter.MedicalHistory_.Reason, "Dolor de cabeza")
 		doc.FillField(clinicalencounter.MedicalHistory_.Diagnostic, "Migraña leve")
 
 		// Aparece en la lista; cerrar y volver a elegirla carga el formulario.
 		row := doc.Find(targetdate.NameTargetDate.Class(targetdate.PartRow)).WithText("Dolor de cabeza")
 		row.ExpectVisible()
+		row.WithText("Dra. Ana Rojas").ExpectVisible() // la fila dice quién atendió
 		doc.FindButton(crudToggle).Click()
 		row.Click()
 		doc.FindField(clinicalencounter.MedicalHistory_.Diagnostic).ExpectValue("Migraña leve")

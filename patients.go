@@ -26,7 +26,8 @@ func (m *Module) ListRecentPatients(limit int) ([]*MedicalHistory, error) {
 	qb := m.db.Query(&rec).
 		Where(MedicalHistory_.TenantId).Eq(m.tenantID).
 		OrderBy(MedicalHistory_.AttentionAt).Desc()
-	rows, err := ReadAllMedicalHistory(qb)
+	var rows MedicalHistoryList
+	err := qb.ReadList(&rows)
 	if err != nil {
 		if orm.IsNotFound(err) {
 			return nil, nil

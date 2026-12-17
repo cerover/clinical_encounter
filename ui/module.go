@@ -8,3 +8,6 @@ const ID = "clinical_encounter"
 // Label es el texto de visualización del ítem de navegación.
 // Ejemplo: Label == "Medical History"
 const Label = "Medical History"
+
+// ServiceFormsID es la pantalla «Formulario por servicio»: qué formulario abre la reserva de cada servicio.
+const ServiceFormsID = ID + ".service_forms"

@@ -19,7 +19,7 @@ func TestSeedLoad(t *testing.T) {
 	db := orm.New(mem.New())
 	broker := &inprocess.Broker{}
 
-	m, err := clinicalencounter.New(db, clinicalencounter.Deps{TenantID: "t1", Publisher: broker})
+	m, err := clinicalencounter.New(db, clinicalencounter.Deps{TenantID: "t1", Zone: clinicZone, Publisher: broker})
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -55,7 +55,7 @@ func TestSeedLoad(t *testing.T) {
 
 func TestSeedLoadTwice(t *testing.T) {
 	db := orm.New(mem.New())
-	m, _ := clinicalencounter.New(db, clinicalencounter.Deps{TenantID: "t1"})
+	m, _ := clinicalencounter.New(db, clinicalencounter.Deps{TenantID: "t1", Zone: clinicZone})
 	opt := ceseed.LoadOptions{
 		Patients: []ceseed.PatientSeed{
 			{ID: "p1", Name: "Patient One", DocumentNumber: "11111111-1"},
@@ -83,7 +83,7 @@ func TestSeedLoadTwice(t *testing.T) {
 func demoRead(t *testing.T, d view.Demo, entity string, filter model.Model, into model.Decodable) {
 	t.Helper()
 	var callErr error
-	crud.LoopbackActingAs(nil, d.ActingAs, d.Modules...).Call(
+	crud.LoopbackActingAs(nil, d.Cases[0].ActingAs, d.Modules...).Call(
 		router.Operation{Module: clinicalencounter.ModelName, Entity: entity, Action: model.Read},
 		&crud.ReadArgs{Filter: filter}, into, func(err error) { callErr = err })
 	if callErr != nil {
@@ -101,7 +101,7 @@ func TestSeed_DemoHasOneCasePerStateReadableFromTheScreen(t *testing.T) {
 	for _, c := range []struct {
 		patient string
 		records int
-	}{{"pat1", 1}, {"pat3", 1}, {"pat4", 0}} {
+	}{{"pat1", 4}, {"pat3", 1}, {"pat4", 0}} {
 		var rows clinicalencounter.MedicalHistoryList
 		demoRead(t, d, clinicalencounter.MedicalHistoryModel.Name, &clinicalencounter.MedicalHistory{PatientId: c.patient}, &rows)
 		if len(rows) != c.records {

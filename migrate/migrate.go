@@ -7,7 +7,7 @@ import (
 )
 
 // Migrate reconcilia el esquema de la base de datos de clinical_encounter:
-// MedicalHistory, EncounterSupply y Attachment.
+// MedicalHistory, EncounterSupply, Attachment, EndoscopyReport y ServiceForm, en orden de claves foráneas.
 //
 // Deliberadamente NO es llamado por New, y deliberadamente vive en su propio
 // paquete en lugar de un archivo nuevo en el paquete raíz: nada en un
@@ -27,5 +27,5 @@ import (
 //
 // Ejemplo: err := migrate.Migrate(conn, compiler)
 func Migrate(conn ddl.Execer, ddlCompiler ddl.Compiler) error {
-	return ddl.New(conn, ddlCompiler).Sync(&clinicalencounter.MedicalHistory{}, &clinicalencounter.EncounterSupply{}, &clinicalencounter.Attachment{})
+	return ddl.New(conn, ddlCompiler).Sync(&clinicalencounter.MedicalHistory{}, &clinicalencounter.EncounterSupply{}, &clinicalencounter.Attachment{}, &clinicalencounter.Addendum{}, &clinicalencounter.EndoscopyReport{}, &clinicalencounter.ServiceForm{})
 }

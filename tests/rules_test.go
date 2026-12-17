@@ -17,6 +17,7 @@ func moduleWithSupplies(t *testing.T, rooms *fakeRooms, stock *fakeStock) *clini
 	t.Helper()
 	m, err := clinicalencounter.New(orm.New(mem.New()), clinicalencounter.Deps{
 		TenantID:     "t1",
+		Zone:         clinicZone,
 		Recipes:      &fakeRecipes{items: []string{"i1"}, qtys: []float64{1}},
 		Rooms:        rooms,
 		Supplies:     stock,

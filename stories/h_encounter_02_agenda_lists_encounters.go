@@ -28,7 +28,7 @@ var AgendaOpensOnEntryAndListsEncounters = apptest.Story[Given]{
 		doc.OpenScreen(encounterui.ID)
 		// La agenda abre sola al entrar: Camila Soto es visible sin pulsar el selector.
 		doc.Find(clsSsOption).WithText("Camila Soto").Click()
-		doc.FindButton(crudToggle).Click()
+		// Elegir la reserva abre su ficha nueva (D30): sin pulsar «+»; el botón ya ofrece deshacer.
 		doc.FindButton(crudToggle).ExpectState(widget.Open)
 		doc.FillField(clinicalencounter.MedicalHistory_.Reason, "Control anual")
 		doc.ExpectPageText("Control anual")

@@ -4,7 +4,6 @@ package clinical_encounter
 
 import (
 	"webtyp.com/model"
-	"webtyp.com/orm"
 	"webtyp.com/crud"
 	"webtyp.com/fmt"
 	"webtyp.com/storage"
@@ -18,8 +17,10 @@ type MedicalHistory struct {
 	DoctorId string
 	ReservationId string
 	ServiceId string
+	FormKind string
 	Status string
 	AttentionAt time.Unix
+	AttentionDate string
 	Reason string
 	Diagnostic string
 	Prescription string
@@ -28,8 +29,11 @@ type MedicalHistory struct {
 	FinishedAt time.Nano
 	PatientNameSnapshot string
 	PatientRutSnapshot string
+	PatientAgeSnapshot int64
 	DoctorNameSnapshot string
 	DoctorSpecialtySnapshot string
+	AttachmentCount int64
+	AttachmentSeq int64
 	UpdatedAt time.Nano
 }
 
@@ -42,7 +46,7 @@ func (MedicalHistoryDeductSupplies) ModelName() string { return "medical_history
 
 func (m *MedicalHistory) Schema() []model.Field { return MedicalHistoryModel.Fields }
 
-func (m *MedicalHistory) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.PatientId, &m.DoctorId, &m.ReservationId, &m.ServiceId, &m.Status, (*int64)(&m.AttentionAt), &m.Reason, &m.Diagnostic, &m.Prescription, &m.Cie10Code, (*int64)(&m.StartedAt), (*int64)(&m.FinishedAt), &m.PatientNameSnapshot, &m.PatientRutSnapshot, &m.DoctorNameSnapshot, &m.DoctorSpecialtySnapshot, (*int64)(&m.UpdatedAt)} }
+func (m *MedicalHistory) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.PatientId, &m.DoctorId, &m.ReservationId, &m.ServiceId, &m.FormKind, &m.Status, (*int64)(&m.AttentionAt), &m.AttentionDate, &m.Reason, &m.Diagnostic, &m.Prescription, &m.Cie10Code, (*int64)(&m.StartedAt), (*int64)(&m.FinishedAt), &m.PatientNameSnapshot, &m.PatientRutSnapshot, &m.PatientAgeSnapshot, &m.DoctorNameSnapshot, &m.DoctorSpecialtySnapshot, &m.AttachmentCount, &m.AttachmentSeq, (*int64)(&m.UpdatedAt)} }
 
 func (m *MedicalHistory) IsNil() bool { return m == nil }
 
@@ -53,8 +57,10 @@ func (m *MedicalHistory) EncodeFields(w model.FieldWriter) {
 	w.String("doctor_id", m.DoctorId)
 	w.String("reservation_id", m.ReservationId)
 	w.String("service_id", m.ServiceId)
+	w.String("form_kind", m.FormKind)
 	w.String("status", m.Status)
 	if m.AttentionAt != 0 { w.Int("attention_at", int64(m.AttentionAt)) }
+	w.String("attention_date", m.AttentionDate)
 	w.String("reason", m.Reason)
 	w.String("diagnostic", m.Diagnostic)
 	w.String("prescription", m.Prescription)
@@ -63,8 +69,11 @@ func (m *MedicalHistory) EncodeFields(w model.FieldWriter) {
 	w.Int("finished_at", int64(m.FinishedAt))
 	w.String("patient_name_snapshot", m.PatientNameSnapshot)
 	w.String("patient_rut_snapshot", m.PatientRutSnapshot)
+	w.Int("patient_age_snapshot", m.PatientAgeSnapshot)
 	w.String("doctor_name_snapshot", m.DoctorNameSnapshot)
 	w.String("doctor_specialty_snapshot", m.DoctorSpecialtySnapshot)
+	w.Int("attachment_count", m.AttachmentCount)
+	w.Int("attachment_seq", m.AttachmentSeq)
 	w.Int("updated_at", int64(m.UpdatedAt))
 }
 
@@ -75,8 +84,10 @@ func (m *MedicalHistory) DecodeFields(r model.FieldReader) {
 	if v, ok := r.String("doctor_id"); ok { m.DoctorId = v }
 	if v, ok := r.String("reservation_id"); ok { m.ReservationId = v }
 	if v, ok := r.String("service_id"); ok { m.ServiceId = v }
+	if v, ok := r.String("form_kind"); ok { m.FormKind = v }
 	if v, ok := r.String("status"); ok { m.Status = v }
 	if v, ok := r.Int("attention_at"); ok { m.AttentionAt = time.Unix(v) }
+	if v, ok := r.String("attention_date"); ok { m.AttentionDate = v }
 	if v, ok := r.String("reason"); ok { m.Reason = v }
 	if v, ok := r.String("diagnostic"); ok { m.Diagnostic = v }
 	if v, ok := r.String("prescription"); ok { m.Prescription = v }
@@ -85,8 +96,11 @@ func (m *MedicalHistory) DecodeFields(r model.FieldReader) {
 	if v, ok := r.Int("finished_at"); ok { m.FinishedAt = time.Nano(v) }
 	if v, ok := r.String("patient_name_snapshot"); ok { m.PatientNameSnapshot = v }
 	if v, ok := r.String("patient_rut_snapshot"); ok { m.PatientRutSnapshot = v }
+	if v, ok := r.Int("patient_age_snapshot"); ok { m.PatientAgeSnapshot = v }
 	if v, ok := r.String("doctor_name_snapshot"); ok { m.DoctorNameSnapshot = v }
 	if v, ok := r.String("doctor_specialty_snapshot"); ok { m.DoctorSpecialtySnapshot = v }
+	if v, ok := r.Int("attachment_count"); ok { m.AttachmentCount = v }
+	if v, ok := r.Int("attachment_seq"); ok { m.AttachmentSeq = v }
 	if v, ok := r.Int("updated_at"); ok { m.UpdatedAt = time.Nano(v) }
 }
 
@@ -106,13 +120,17 @@ func (m *MedicalHistory) Validate(action byte) error {
 func (*MedicalHistory) Allow() model.Action     { return MedicalHistoryModel.Allow }
 func (*MedicalHistoryList) Allow() model.Action { return MedicalHistoryModel.Allow }
 
+func (*MedicalHistory) KeepVersions() model.Days { return MedicalHistoryModel.KeepVersions }
+
 func (m *MedicalHistory) Item() model.Item {
-	return model.Item{ID: m.Id, Label: m.Reason, Description: m.DoctorNameSnapshot, Badge: fmt.Convert(int64(m.AttentionAt)).String()}
+	return model.Item{ID: m.Id, Label: m.Reason, Description: m.DoctorNameSnapshot, Badge: fmt.Convert(int64(m.AttentionAt)).String(), Files: fmt.Convert(m.AttachmentCount).String()}
 }
 
 func (*MedicalHistory) Children() []model.Child {
 	return []model.Child{
 		{Definition: &AttachmentModel, ParentField: "medical_history_id", NewList: func() model.TableSlice { return &AttachmentList{} }},
+		{Definition: &AddendumModel, ParentField: "medical_history_id", NewList: func() model.TableSlice { return &AddendumList{} }},
+		{Definition: &EndoscopyReportModel, ParentField: "medical_history_id", NewList: func() model.TableSlice { return &EndoscopyReportList{} }},
 	}
 }
 
@@ -123,8 +141,10 @@ var MedicalHistory_ = struct {
 	DoctorId string
 	ReservationId string
 	ServiceId string
+	FormKind string
 	Status string
 	AttentionAt string
+	AttentionDate string
 	Reason string
 	Diagnostic string
 	Prescription string
@@ -133,8 +153,11 @@ var MedicalHistory_ = struct {
 	FinishedAt string
 	PatientNameSnapshot string
 	PatientRutSnapshot string
+	PatientAgeSnapshot string
 	DoctorNameSnapshot string
 	DoctorSpecialtySnapshot string
+	AttachmentCount string
+	AttachmentSeq string
 	UpdatedAt string
 }{
 	Id: "id",
@@ -143,8 +166,10 @@ var MedicalHistory_ = struct {
 	DoctorId: "doctor_id",
 	ReservationId: "reservation_id",
 	ServiceId: "service_id",
+	FormKind: "form_kind",
 	Status: "status",
 	AttentionAt: "attention_at",
+	AttentionDate: "attention_date",
 	Reason: "reason",
 	Diagnostic: "diagnostic",
 	Prescription: "prescription",
@@ -153,26 +178,12 @@ var MedicalHistory_ = struct {
 	FinishedAt: "finished_at",
 	PatientNameSnapshot: "patient_name_snapshot",
 	PatientRutSnapshot: "patient_rut_snapshot",
+	PatientAgeSnapshot: "patient_age_snapshot",
 	DoctorNameSnapshot: "doctor_name_snapshot",
 	DoctorSpecialtySnapshot: "doctor_specialty_snapshot",
+	AttachmentCount: "attachment_count",
+	AttachmentSeq: "attachment_seq",
 	UpdatedAt: "updated_at",
-}
-
-func ReadOneMedicalHistory(qb *orm.QB, model *MedicalHistory) (*MedicalHistory, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllMedicalHistory(qb *orm.QB) (MedicalHistoryList, error) {
-	var results MedicalHistoryList
-	err := qb.ReadAll(
-		func() model.Model { return &MedicalHistory{} },
-		func(m model.Model) { results = append(results, m.(*MedicalHistory)) },
-	)
-	return results, err
 }
 
 type CreateVisitArgs struct {
@@ -281,23 +292,6 @@ var CreateVisitArgs_ = struct {
 	DoctorSpecialtySnapshot: "doctor_specialty_snapshot",
 }
 
-func ReadOneCreateVisitArgs(qb *orm.QB, model *CreateVisitArgs) (*CreateVisitArgs, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllCreateVisitArgs(qb *orm.QB) (CreateVisitArgsList, error) {
-	var results CreateVisitArgsList
-	err := qb.ReadAll(
-		func() model.Model { return &CreateVisitArgs{} },
-		func(m model.Model) { results = append(results, m.(*CreateVisitArgs)) },
-	)
-	return results, err
-}
-
 type MyAgendaArgs struct {
 	UserId string
 	Date string
@@ -346,13 +340,14 @@ type AgendaEntry struct {
 	ServiceName string
 	PatientAge int64
 	ReservationStatus string
+	FormKind string
 }
 
 func (m *AgendaEntry) ModelName() string { return "agenda_entry" }
 
 func (m *AgendaEntry) Schema() []model.Field { return AgendaEntryModel.Fields }
 
-func (m *AgendaEntry) Pointers() []any { return []any{&m.PatientId, &m.PatientName, &m.PatientDocument, &m.TimeLabel, &m.ReservationId, &m.ServiceId, &m.ServiceName, &m.PatientAge, &m.ReservationStatus} }
+func (m *AgendaEntry) Pointers() []any { return []any{&m.PatientId, &m.PatientName, &m.PatientDocument, &m.TimeLabel, &m.ReservationId, &m.ServiceId, &m.ServiceName, &m.PatientAge, &m.ReservationStatus, &m.FormKind} }
 
 func (m *AgendaEntry) IsNil() bool { return m == nil }
 
@@ -366,6 +361,7 @@ func (m *AgendaEntry) EncodeFields(w model.FieldWriter) {
 	w.String("service_name", m.ServiceName)
 	w.Int("patient_age", m.PatientAge)
 	w.String("reservation_status", m.ReservationStatus)
+	w.String("form_kind", m.FormKind)
 }
 
 func (m *AgendaEntry) DecodeFields(r model.FieldReader) {
@@ -378,6 +374,7 @@ func (m *AgendaEntry) DecodeFields(r model.FieldReader) {
 	if v, ok := r.String("service_name"); ok { m.ServiceName = v }
 	if v, ok := r.Int("patient_age"); ok { m.PatientAge = v }
 	if v, ok := r.String("reservation_status"); ok { m.ReservationStatus = v }
+	if v, ok := r.String("form_kind"); ok { m.FormKind = v }
 }
 
 type AgendaEntryList []*AgendaEntry
@@ -561,23 +558,6 @@ var EncounterSupply_ = struct {
 	UpdatedAt: "updated_at",
 }
 
-func ReadOneEncounterSupply(qb *orm.QB, model *EncounterSupply) (*EncounterSupply, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllEncounterSupply(qb *orm.QB) (EncounterSupplyList, error) {
-	var results EncounterSupplyList
-	err := qb.ReadAll(
-		func() model.Model { return &EncounterSupply{} },
-		func(m model.Model) { results = append(results, m.(*EncounterSupply)) },
-	)
-	return results, err
-}
-
 func (m *EncounterSupply) SchemaExt() []model.FieldExt {
 	return []model.FieldExt{
 		{Field: EncounterSupplyModel.Fields[2], Ref: "medical_history", RefColumn: "id", OnDelete: ""},
@@ -677,6 +657,7 @@ type Attachment struct {
 	File string
 	FileType string
 	FileSize int64
+	Number int64
 	CreatedAt time.Nano
 }
 
@@ -684,7 +665,7 @@ func (m *Attachment) ModelName() string { return "attachment" }
 
 func (m *Attachment) Schema() []model.Field { return AttachmentModel.Fields }
 
-func (m *Attachment) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.MedicalHistoryId, &m.File, &m.FileType, &m.FileSize, (*int64)(&m.CreatedAt)} }
+func (m *Attachment) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.MedicalHistoryId, &m.File, &m.FileType, &m.FileSize, &m.Number, (*int64)(&m.CreatedAt)} }
 
 func (m *Attachment) IsNil() bool { return m == nil }
 
@@ -695,6 +676,7 @@ func (m *Attachment) EncodeFields(w model.FieldWriter) {
 	w.String("file", m.File)
 	w.String("file_type", m.FileType)
 	w.Int("file_size", m.FileSize)
+	w.Int("number", m.Number)
 	if m.CreatedAt != 0 { w.Int("created_at", int64(m.CreatedAt)) }
 }
 
@@ -705,6 +687,7 @@ func (m *Attachment) DecodeFields(r model.FieldReader) {
 	if v, ok := r.String("file"); ok { m.File = v }
 	if v, ok := r.String("file_type"); ok { m.FileType = v }
 	if v, ok := r.Int("file_size"); ok { m.FileSize = v }
+	if v, ok := r.Int("number"); ok { m.Number = v }
 	if v, ok := r.Int("created_at"); ok { m.CreatedAt = time.Nano(v) }
 }
 
@@ -725,7 +708,7 @@ func (*Attachment) Allow() model.Action     { return AttachmentModel.Allow }
 func (*AttachmentList) Allow() model.Action { return AttachmentModel.Allow }
 
 func (m *Attachment) Item() model.Item {
-	return model.Item{ID: m.Id, Label: m.File}
+	return model.Item{ID: m.Id, Label: m.File, Badge: fmt.Convert(m.Number).String()}
 }
 
 var Attachment_ = struct {
@@ -735,6 +718,7 @@ var Attachment_ = struct {
 	File string
 	FileType string
 	FileSize string
+	Number string
 	CreatedAt string
 }{
 	Id: "id",
@@ -743,30 +727,336 @@ var Attachment_ = struct {
 	File: "file",
 	FileType: "file_type",
 	FileSize: "file_size",
+	Number: "number",
 	CreatedAt: "created_at",
-}
-
-func ReadOneAttachment(qb *orm.QB, model *Attachment) (*Attachment, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAttachment(qb *orm.QB) (AttachmentList, error) {
-	var results AttachmentList
-	err := qb.ReadAll(
-		func() model.Model { return &Attachment{} },
-		func(m model.Model) { results = append(results, m.(*Attachment)) },
-	)
-	return results, err
 }
 
 func (m *Attachment) SchemaExt() []model.FieldExt {
 	return []model.FieldExt{
 		{Field: AttachmentModel.Fields[2], Ref: "medical_history", RefColumn: "id", OnDelete: ""},
 	}
+}
+
+type Addendum struct {
+	Id string
+	TenantId string
+	MedicalHistoryId string
+	Text string
+	AuthorId string
+	AuthorName string
+	CreatedAt time.Nano
+}
+
+func (m *Addendum) ModelName() string { return "addendum" }
+
+func (m *Addendum) Schema() []model.Field { return AddendumModel.Fields }
+
+func (m *Addendum) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.MedicalHistoryId, &m.Text, &m.AuthorId, &m.AuthorName, (*int64)(&m.CreatedAt)} }
+
+func (m *Addendum) IsNil() bool { return m == nil }
+
+func (m *Addendum) EncodeFields(w model.FieldWriter) {
+	if m.Id != "" { w.String("id", m.Id) }
+	w.String("tenant_id", m.TenantId)
+	w.String("medical_history_id", m.MedicalHistoryId)
+	w.String("text", m.Text)
+	w.String("author_id", m.AuthorId)
+	w.String("author_name", m.AuthorName)
+	if m.CreatedAt != 0 { w.Int("created_at", int64(m.CreatedAt)) }
+}
+
+func (m *Addendum) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("medical_history_id"); ok { m.MedicalHistoryId = v }
+	if v, ok := r.String("text"); ok { m.Text = v }
+	if v, ok := r.String("author_id"); ok { m.AuthorId = v }
+	if v, ok := r.String("author_name"); ok { m.AuthorName = v }
+	if v, ok := r.Int("created_at"); ok { m.CreatedAt = time.Nano(v) }
+}
+
+type AddendumList []*Addendum
+
+func (s *AddendumList) Len() int             { return len(*s) }
+func (s *AddendumList) At(i int) model.Fielder { return (*s)[i] }
+func (s *AddendumList) Append() model.Fielder  { v := &Addendum{}; *s = append(*s, v); return v }
+func (s *AddendumList) IsNil() bool          { return s == nil }
+func (s *AddendumList) EncodeFields(_ model.FieldWriter) {}
+func (s *AddendumList) DecodeFields(_ model.FieldReader) {}
+
+func (m *Addendum) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+func (*Addendum) Allow() model.Action     { return AddendumModel.Allow }
+func (*AddendumList) Allow() model.Action { return AddendumModel.Allow }
+
+func (*Addendum) KeepVersions() model.Days { return AddendumModel.KeepVersions }
+
+func (m *Addendum) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Text, Description: m.AuthorName, Badge: fmt.Convert(int64(m.CreatedAt)/1000000000).String()}
+}
+
+var Addendum_ = struct {
+	Id string
+	TenantId string
+	MedicalHistoryId string
+	Text string
+	AuthorId string
+	AuthorName string
+	CreatedAt string
+}{
+	Id: "id",
+	TenantId: "tenant_id",
+	MedicalHistoryId: "medical_history_id",
+	Text: "text",
+	AuthorId: "author_id",
+	AuthorName: "author_name",
+	CreatedAt: "created_at",
+}
+
+func (m *Addendum) SchemaExt() []model.FieldExt {
+	return []model.FieldExt{
+		{Field: AddendumModel.Fields[2], Ref: "medical_history", RefColumn: "id", OnDelete: ""},
+	}
+}
+
+type EndoscopyReport struct {
+	Id string
+	TenantId string
+	MedicalHistoryId string
+	ReferredBy string
+	Indication string
+	Premedication string
+	UreaseTest bool
+	Biopsy bool
+	Esophagus string
+	Stomach string
+	Pylorus string
+	Duodenum string
+	Conclusion string
+	UpdatedAt time.Nano
+}
+
+func (m *EndoscopyReport) ModelName() string { return "endoscopy_report" }
+
+func (m *EndoscopyReport) Schema() []model.Field { return EndoscopyReportModel.Fields }
+
+func (m *EndoscopyReport) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.MedicalHistoryId, &m.ReferredBy, &m.Indication, &m.Premedication, &m.UreaseTest, &m.Biopsy, &m.Esophagus, &m.Stomach, &m.Pylorus, &m.Duodenum, &m.Conclusion, (*int64)(&m.UpdatedAt)} }
+
+func (m *EndoscopyReport) IsNil() bool { return m == nil }
+
+func (m *EndoscopyReport) EncodeFields(w model.FieldWriter) {
+	if m.Id != "" { w.String("id", m.Id) }
+	w.String("tenant_id", m.TenantId)
+	w.String("medical_history_id", m.MedicalHistoryId)
+	w.String("referred_by", m.ReferredBy)
+	w.String("indication", m.Indication)
+	w.String("premedication", m.Premedication)
+	w.Bool("urease_test", m.UreaseTest)
+	w.Bool("biopsy", m.Biopsy)
+	w.String("esophagus", m.Esophagus)
+	w.String("stomach", m.Stomach)
+	w.String("pylorus", m.Pylorus)
+	w.String("duodenum", m.Duodenum)
+	w.String("conclusion", m.Conclusion)
+	if m.UpdatedAt != 0 { w.Int("updated_at", int64(m.UpdatedAt)) }
+}
+
+func (m *EndoscopyReport) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("medical_history_id"); ok { m.MedicalHistoryId = v }
+	if v, ok := r.String("referred_by"); ok { m.ReferredBy = v }
+	if v, ok := r.String("indication"); ok { m.Indication = v }
+	if v, ok := r.String("premedication"); ok { m.Premedication = v }
+	if v, ok := r.Bool("urease_test"); ok { m.UreaseTest = v }
+	if v, ok := r.Bool("biopsy"); ok { m.Biopsy = v }
+	if v, ok := r.String("esophagus"); ok { m.Esophagus = v }
+	if v, ok := r.String("stomach"); ok { m.Stomach = v }
+	if v, ok := r.String("pylorus"); ok { m.Pylorus = v }
+	if v, ok := r.String("duodenum"); ok { m.Duodenum = v }
+	if v, ok := r.String("conclusion"); ok { m.Conclusion = v }
+	if v, ok := r.Int("updated_at"); ok { m.UpdatedAt = time.Nano(v) }
+}
+
+type EndoscopyReportList []*EndoscopyReport
+
+func (s *EndoscopyReportList) Len() int             { return len(*s) }
+func (s *EndoscopyReportList) At(i int) model.Fielder { return (*s)[i] }
+func (s *EndoscopyReportList) Append() model.Fielder  { v := &EndoscopyReport{}; *s = append(*s, v); return v }
+func (s *EndoscopyReportList) IsNil() bool          { return s == nil }
+func (s *EndoscopyReportList) EncodeFields(_ model.FieldWriter) {}
+func (s *EndoscopyReportList) DecodeFields(_ model.FieldReader) {}
+
+func (m *EndoscopyReport) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+func (*EndoscopyReport) Allow() model.Action     { return EndoscopyReportModel.Allow }
+func (*EndoscopyReportList) Allow() model.Action { return EndoscopyReportModel.Allow }
+
+func (*EndoscopyReport) KeepVersions() model.Days { return EndoscopyReportModel.KeepVersions }
+
+func (m *EndoscopyReport) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Indication}
+}
+
+var EndoscopyReport_ = struct {
+	Id string
+	TenantId string
+	MedicalHistoryId string
+	ReferredBy string
+	Indication string
+	Premedication string
+	UreaseTest string
+	Biopsy string
+	Esophagus string
+	Stomach string
+	Pylorus string
+	Duodenum string
+	Conclusion string
+	UpdatedAt string
+}{
+	Id: "id",
+	TenantId: "tenant_id",
+	MedicalHistoryId: "medical_history_id",
+	ReferredBy: "referred_by",
+	Indication: "indication",
+	Premedication: "premedication",
+	UreaseTest: "urease_test",
+	Biopsy: "biopsy",
+	Esophagus: "esophagus",
+	Stomach: "stomach",
+	Pylorus: "pylorus",
+	Duodenum: "duodenum",
+	Conclusion: "conclusion",
+	UpdatedAt: "updated_at",
+}
+
+func (m *EndoscopyReport) SchemaExt() []model.FieldExt {
+	return []model.FieldExt{
+		{Field: EndoscopyReportModel.Fields[2], Ref: "medical_history", RefColumn: "id", OnDelete: ""},
+	}
+}
+
+type ServiceChoice struct {
+	Id string
+	Name string
+}
+
+func (m *ServiceChoice) ModelName() string { return "service_choice" }
+
+func (m *ServiceChoice) Wire() bool { return true }
+
+func (m *ServiceChoice) Schema() []model.Field { return ServiceChoiceModel.Fields }
+
+func (m *ServiceChoice) Pointers() []any { return []any{&m.Id, &m.Name} }
+
+func (m *ServiceChoice) IsNil() bool { return m == nil }
+
+func (m *ServiceChoice) EncodeFields(w model.FieldWriter) {
+	if m.Id != "" { w.String("id", m.Id) }
+	if m.Name != "" { w.String("name", m.Name) }
+}
+
+func (m *ServiceChoice) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("name"); ok { m.Name = v }
+}
+
+type ServiceChoiceList []*ServiceChoice
+
+func (s *ServiceChoiceList) Len() int             { return len(*s) }
+func (s *ServiceChoiceList) At(i int) model.Fielder { return (*s)[i] }
+func (s *ServiceChoiceList) Append() model.Fielder  { v := &ServiceChoice{}; *s = append(*s, v); return v }
+func (s *ServiceChoiceList) IsNil() bool          { return s == nil }
+func (s *ServiceChoiceList) EncodeFields(_ model.FieldWriter) {}
+func (s *ServiceChoiceList) DecodeFields(_ model.FieldReader) {}
+
+func (m *ServiceChoice) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+func (*ServiceChoice) Allow() model.Action     { return ServiceChoiceModel.Allow }
+func (*ServiceChoiceList) Allow() model.Action { return ServiceChoiceModel.Allow }
+
+func (m *ServiceChoice) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Name}
+}
+
+var ServiceChoice_ = struct {
+	Id string
+	Name string
+}{
+	Id: "id",
+	Name: "name",
+}
+
+type ServiceForm struct {
+	Id string
+	ServiceId string
+	TenantId string
+	FormKind string
+	ServiceName string
+}
+
+func (m *ServiceForm) ModelName() string { return "service_form" }
+
+func (m *ServiceForm) Schema() []model.Field { return ServiceFormModel.Fields }
+
+func (m *ServiceForm) Pointers() []any { return []any{&m.Id, &m.ServiceId, &m.TenantId, &m.FormKind, &m.ServiceName} }
+
+func (m *ServiceForm) IsNil() bool { return m == nil }
+
+func (m *ServiceForm) EncodeFields(w model.FieldWriter) {
+	if m.Id != "" { w.String("id", m.Id) }
+	w.String("service_id", m.ServiceId)
+	w.String("tenant_id", m.TenantId)
+	w.String("form_kind", m.FormKind)
+	if m.ServiceName != "" { w.String("service_name", m.ServiceName) }
+}
+
+func (m *ServiceForm) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("service_id"); ok { m.ServiceId = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("form_kind"); ok { m.FormKind = v }
+	if v, ok := r.String("service_name"); ok { m.ServiceName = v }
+}
+
+type ServiceFormList []*ServiceForm
+
+func (s *ServiceFormList) Len() int             { return len(*s) }
+func (s *ServiceFormList) At(i int) model.Fielder { return (*s)[i] }
+func (s *ServiceFormList) Append() model.Fielder  { v := &ServiceForm{}; *s = append(*s, v); return v }
+func (s *ServiceFormList) IsNil() bool          { return s == nil }
+func (s *ServiceFormList) EncodeFields(_ model.FieldWriter) {}
+func (s *ServiceFormList) DecodeFields(_ model.FieldReader) {}
+
+func (m *ServiceForm) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+func (*ServiceForm) Allow() model.Action     { return ServiceFormModel.Allow }
+func (*ServiceFormList) Allow() model.Action { return ServiceFormModel.Allow }
+
+func (m *ServiceForm) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.ServiceName, Badge: m.FormKind}
+}
+
+var ServiceForm_ = struct {
+	Id string
+	ServiceId string
+	TenantId string
+	FormKind string
+	ServiceName string
+}{
+	Id: "id",
+	ServiceId: "service_id",
+	TenantId: "tenant_id",
+	FormKind: "form_kind",
+	ServiceName: "service_name",
 }
 
 // ModelName is the module identity: Definition.Name.
@@ -844,5 +1134,50 @@ func (m *Module) MountOperations(reg crud.Registry) {
 		Search: func(a crud.CurrentUser, filter model.Model) ([]storage.Condition, error) {
 			return (&Attachment{}).Search(a, filter.(*Attachment), m)
 		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &Addendum{},
+		NewList: func() model.ModelSlice { return &AddendumList{} },
+		Store: m.StoreAddendum(),
+		Rules: AddendumModel.Rules,
+		MFA: AddendumModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*Addendum).Create(a, tx, m)
+		},
+		Search: func(a crud.CurrentUser, filter model.Model) ([]storage.Condition, error) {
+			return (&Addendum{}).Search(a, filter.(*Addendum), m)
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &EndoscopyReport{},
+		NewList: func() model.ModelSlice { return &EndoscopyReportList{} },
+		Store: m.StoreEndoscopyReport(),
+		Rules: EndoscopyReportModel.Rules,
+		MFA: EndoscopyReportModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*EndoscopyReport).Create(a, tx, m)
+		},
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*EndoscopyReport).Update(a, tx, old.(*EndoscopyReport), fields, m)
+		},
+		Search: func(a crud.CurrentUser, filter model.Model) ([]storage.Condition, error) {
+			return (&EndoscopyReport{}).Search(a, filter.(*EndoscopyReport), m)
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &ServiceForm{},
+		NewList: func() model.ModelSlice { return &ServiceFormList{} },
+		Store: m.StoreServiceForm(),
+		Rules: ServiceFormModel.Rules,
+		MFA: ServiceFormModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*ServiceForm).Create(a, tx, m)
+		},
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*ServiceForm).Update(a, tx, old.(*ServiceForm), fields, m)
+		},
+	})
+	reg.AddReadOnlyEntity(&ServiceChoice{}, func() model.Model { return &ServiceChoice{} }, func(a crud.CurrentUser, args crud.ReadArgs, filter model.Model) (model.ModelSlice, error) {
+		return (&ServiceChoice{}).Read(a, filter.(*ServiceChoice), args, m)
 	})
 }

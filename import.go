@@ -36,6 +36,12 @@ func (m *Module) ImportVisit(v MedicalHistory) (*MedicalHistory, error) {
 		v.FinishedAt = v.StartedAt
 	}
 	v.UpdatedAt = time.NowNano()
+	if v.AttentionDate == "" {
+		v.AttentionDate = m.zone.Date(v.AttentionAt)
+	}
+	if v.FormKind == "" { // el importador dice cuál fue (una panendoscopía antigua); si no, fue una consulta
+		v.FormKind = FormConsultation
+	}
 
 	existing, err := m.GetVisit(v.TenantId, v.Id)
 	if err == nil {

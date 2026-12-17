@@ -5,6 +5,7 @@ import (
 
 	clinicalencounter "github.com/veltylabs/clinical_encounter"
 	"webtyp.com/events/inprocess"
+	"webtyp.com/fmt"
 	"webtyp.com/orm"
 	"webtyp.com/storage/mem"
 	"webtyp.com/time"
@@ -64,6 +65,10 @@ type fakeServiceReader struct{}
 
 func (fakeServiceReader) ServiceCard(tenantId, serviceId string) (string, float64, string, bool, error) {
 	return "Consulta General", 0, "", true, nil
+}
+
+func (fakeServiceReader) ServiceOptions(tenantID string) ([]fmt.KeyValue, error) {
+	return nil, nil
 }
 
 // fakeNotifier records the notices the module sends.

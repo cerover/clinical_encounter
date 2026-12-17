@@ -23,6 +23,21 @@ otro módulo lo lee o escribe hoy.
   `input.Number()`/`input.Textarea()` para `Diagnostic`/`Prescription`) para que un formulario renderizado
   por `webtyp/form` nunca esté vacío silenciosamente.
 
+- **`ServiceForm`** (tabla `service_form`): qué formulario abre la reserva de un servicio (`ServiceId` → `FormKind`,
+  `const.go`: `FormConsultation`, `FormPanendoscopy`). Un servicio sin fila abre la consulta (`service_form.go`,
+  `formOf`). La regla de crear ficha y `CreateVisit` fijan `FormKind` y `AttentionDate` (el día en la zona de la
+  instalación) desde el servidor (`fillServerFields`); la agenda (`MyAgendaResult`) trae el `FormKind` de cada reserva.
+- **`EndoscopyReport`** (tabla `endoscopy_report`): el informe de panendoscopía, uno por ficha
+  (`medical_history_id` con `ShownInParentForm` y `OneRowPerParent`). La ficha decide si lo muestra
+  (`(*MedicalHistory).ShowsChild`: solo con `FormKind` panendoscopía) y entonces sus campos reemplazan motivo,
+  diagnóstico y prescripción. La regla de crear lo empieza con la indicación (el motivo de la ficha) y el examen normal
+  de cada órgano (`StartFrom`, `model.StartsFromParent`: la misma plantilla en el cliente y en la regla); crear y cambiar piden una ficha abierta de la agenda (`canChangeVisit`),
+  leer pide una ficha (`ErrNeedsVisit`). `Document(parent, photos)` es el documento imprimible
+  (`view.PrintableRecord`, `endoscopy_report.go`): datos del paciente desde las capturas de la ficha, el informe y
+  las fotos en grilla (`FirstPagePhotos`, `PhotoColumns`); el membrete lo pone la app (`document.Letterhead`). Reemplaza
+  al módulo `clinical_report` (D26). La ficha imprime su **receta** (`prescription.go`: `MedicalHistory.Document`,
+  desde la prescripción de la ficha, D29); un documento con datos que la ficha no tiene es una entidad hija propia.
+
 ## El Visit FSM (`const.go` — no modificado por esta migración)
 
 `const.go` declara el ciclo de vida alineado con FHIR como simples constantes de cadena — este módulo no
@@ -101,6 +116,7 @@ v, err := enc.ImportVisit(MedicalHistory{Id: "8000000000000000005", TenantId: t,
 
 ```go
 enc, _ := clinicalencounter.New(db, clinicalencounter.Deps{
+    Zone:      zone,           // time.Zone de la instalación; obligatoria (ErrZoneRequired)
     Publisher: eventPublisher, // events.Publisher, nil deshabilita publicación
 })
 enc.MountOps(opRegistry) // router.OpRegistry

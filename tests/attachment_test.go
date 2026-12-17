@@ -36,7 +36,7 @@ func attachments(m *clinicalencounter.Module, visitID string) (clinicalencounter
 // moduleWithFiles arma el módulo con la ficha abierta v1; los archivos van al almacén en memoria de TestMain.
 func moduleWithFiles(t *testing.T) *clinicalencounter.Module {
 	t.Helper()
-	m, err := clinicalencounter.New(orm.New(mem.New()), clinicalencounter.Deps{TenantID: "t1", IDs: &testIDGen{}})
+	m, err := clinicalencounter.New(orm.New(mem.New()), clinicalencounter.Deps{TenantID: "t1", Zone: clinicZone, IDs: &testIDGen{}})
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -88,8 +88,8 @@ func TestAttachment_RefusedTypeIsNotStored(t *testing.T) {
 // Los adjuntos se leen siempre de una ficha: sin ficha no hay lista (nunca todos).
 func TestAttachment_ListNeedsAVisit(t *testing.T) {
 	m := moduleWithFiles(t)
-	if _, err := attachments(m, ""); err == nil || !strings.Contains(err.Error(), clinicalencounter.ErrAttachmentNeedsVisit.Error()) {
-		t.Fatalf("leer sin ficha debe responder ErrAttachmentNeedsVisit, got %v", err)
+	if _, err := attachments(m, ""); err == nil || !strings.Contains(err.Error(), clinicalencounter.ErrNeedsVisit.Error()) {
+		t.Fatalf("leer sin ficha debe responder ErrNeedsVisit, got %v", err)
 	}
 }
 
@@ -144,5 +144,48 @@ func TestAttachment_ClosedVisitKeepsIt(t *testing.T) {
 	}
 	if rows, _ := attachments(m, "v1"); len(rows) != 1 {
 		t.Errorf("el adjunto debe seguir, got %d", len(rows))
+	}
+}
+
+// Cada adjunto se llama por su número en la ficha (1, 2, 3…, D33): el siguiente al último dado, aunque se quite uno,
+// así «adjunto 3» sigue siendo el mismo para quien lo vio; y la ficha cuenta los que tiene, para el clip de la lista
+// (D14).
+func TestAttachment_NumberedInItsVisitAndCounted(t *testing.T) {
+	m := moduleWithFiles(t)
+	for i := 0; i < 3; i++ {
+		if err := attach(t, m, "v1", []byte("%PDF-1.7 hoja")); err != nil {
+			t.Fatalf("attach: %v", err)
+		}
+	}
+	rows, _ := attachments(m, "v1")
+	var second string
+	for _, r := range rows {
+		if r.Number == 2 {
+			second = r.Id
+		}
+	}
+	if second == "" {
+		t.Fatalf("los adjuntos van numerados 1, 2, 3, got %+v", rows)
+	}
+	if err := removeAttachment(m, second); err != nil {
+		t.Fatalf("quitar el adjunto 2: %v", err)
+	}
+	if err := attach(t, m, "v1", []byte("%PDF-1.7 otra")); err != nil {
+		t.Fatalf("attach: %v", err)
+	}
+	rows, _ = attachments(m, "v1")
+	var numbers []int64
+	for _, r := range rows {
+		numbers = append(numbers, r.Number)
+	}
+	if len(numbers) != 3 || numbers[0]+numbers[1]+numbers[2] != 1+3+4 {
+		t.Errorf("el número del quitado no se vuelve a dar: want 1, 3, 4, got %v", numbers)
+	}
+	visit, err := m.GetVisit("t1", "v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if visit.AttachmentCount != 3 || visit.Item().Files != "3" {
+		t.Errorf("la ficha cuenta sus adjuntos (3) y la lista lo muestra, got %d / %q", visit.AttachmentCount, visit.Item().Files)
 	}
 }

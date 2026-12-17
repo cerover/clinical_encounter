@@ -22,7 +22,7 @@ type Deps struct {
 	Supplies     SupplyStock
 	SuppliesArea string // el código notify.Area de la aplicación del área de Insumos; requerido con uso de insumos
 	TenantID     string
-	Zone         time.Zone
+	Zone         time.Zone // requerido: el día de cada atención y la agenda son de la zona de la clínica
 	Doctors      DoctorReader
 	Agenda       AgendaReader
 	Patients     PatientReader
@@ -50,6 +50,9 @@ type Module struct {
 }
 
 func New(db *orm.DB, deps Deps) (*Module, error) {
+	if deps.Zone == (time.Zone{}) {
+		return nil, ErrZoneRequired
+	}
 	m := &Module{
 		store:        orm.TenantStore(db, deps.TenantID, deps.IDs),
 		db:           db,

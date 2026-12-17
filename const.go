@@ -10,6 +10,12 @@ const (
 	StatusCancelled  = "cancelled"
 )
 
+// Formularios de la ficha (medical_history.form_kind, service_form.form_kind).
+const (
+	FormConsultation = "consultation" // motivo, diagnóstico y prescripción
+	FormPanendoscopy = "panendoscopy" // el informe de panendoscopía (endoscopy_report) en lugar de los campos de la consulta
+)
+
 // Estado de la línea de insumos del encuentro
 const (
 	SupplyPlanned          = "planned"
@@ -36,4 +42,3 @@ const (
 func Attendable(reservationStatus string) bool {
 	return reservationStatus == ReservationConfirmed || reservationStatus == ReservationCompleted
 }
-

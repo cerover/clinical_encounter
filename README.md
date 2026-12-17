@@ -15,6 +15,8 @@ Este módulo exporta su pantalla de navegador bajo `ui/` y datos de demostració
 - `ui.Label`: `"Historial Clínico"`
 - `ui.Browser(caller, ids, tenantID, userID)`: devuelve el `platformd.UIModule` para el navegador.
 - `seed.Load(module, upstream)`: puebla visitas de demostración utilizando los propios métodos del módulo.
+- adenda (D28): `AddendumModel` permite agregar notas a una ficha ya completada.
+- sin conexión: `SyncTables`, `SyncDaily`, `SyncRules` definen lo que baja al equipo del profesional.
 
 Ejecute `webtyp` en la raíz del repositorio para abrir la demostración — en el navegador, en memoria, sin inicio de sesión.
 

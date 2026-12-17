@@ -49,3 +49,23 @@ func TestMigrate_CreatesMedicalHistoryTable(t *testing.T) {
 		t.Errorf("got %d Exec calls, tables: %v, want medical_history and encounter_supply", len(execer.calls), execer.calls)
 	}
 }
+
+// El informe se crea después de la ficha a la que apunta su clave foránea; el formulario por servicio también existe.
+func TestMigrate_CreatesReportAfterMedicalHistory(t *testing.T) {
+	execer := &dummyExecer{Conn: mem.New()}
+	if err := migrate.Migrate(execer, &dummyCompiler{}); err != nil {
+		t.Fatalf("Migrate returned error: %v", err)
+	}
+	at := func(table string) int {
+		for i, call := range execer.calls {
+			if call == table {
+				return i
+			}
+		}
+		return -1
+	}
+	history, report, addendum, forms := at("medical_history"), at("endoscopy_report"), at("addendum"), at("service_form")
+	if history < 0 || report < 0 || addendum < 0 || forms < 0 || report < history || addendum < history {
+		t.Fatalf("want medical_history before endoscopy_report and addendum, and service_form; got %v", execer.calls)
+	}
+}

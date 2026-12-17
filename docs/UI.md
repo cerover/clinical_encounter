@@ -64,8 +64,9 @@ parche local. `crudview.Config.NewRecord` (layout v0.2.52) cerró el hueco: es u
 devuelve el registro con el que arranca el "+". Acá se cablea con el paciente
 que el picker dejó elegido más el doctor de la sesión, así que la ficha nueva
 nace con `patient_id`, nombre, RUT, `doctor_id`, nombre y especialidad ya
-puestos. Los campos siguen siendo `input.Text()` editables a propósito: sembrar
-no es bloquear, y una corrección puntual sigue siendo posible.
+puestos. Esos campos son `model.Text()` (sin widget): el formulario no los
+muestra, porque el profesional nunca los llena; el paciente se ve arriba, en el
+selector, y la fila de la ficha dice el doctor.
 
 ## Bug ya corregido: `attention_at`
 
@@ -77,6 +78,60 @@ producción. Corregido en `veltylabs/clinical_encounter` v0.1.9: `AttentionAt`
 por defecto es `time.Now()` — una atención se crea porque está pasando ahora,
 no es un dato que el doctor deba escribir.
 
+## La pantalla hoy (2026-12-09)
+
+Dos zonas, sin pestañas. **Izquierda**, la ficha elegida; **derecha**, el selector
+del paciente de la agenda y la lista de sus fichas (la más reciente elegida al
+cambiar de paciente).
+
+- **Formulario mínimo:** motivo, diagnóstico, prescripción y «Adjuntos». «Estado»
+  es el avance de la atención (`const.go`) y lo mueve el sistema; `cie10_code` es
+  `model.Text()` y volverá solo con la licencia médica electrónica, elegido de un
+  catálogo con buscador (de dónde sale el catálogo se decide con ese módulo).
+  Un borrador nuevo incompleto no avisa «No se pudo guardar»: se guarda solo al
+  quedar completo y cada campo muestra su error (`crudview.autoSaveAction`).
+- **«Adjuntos»** (hija `attachment` con `ShownInParentForm`): un solo control. Primero
+  las casillas «Cámara» (ámbar y «Cerrar cámara» mientras está encendida; solo si
+  el equipo tiene cámara) y «Archivo» (clip; también se sueltan archivos encima, la
+  zona se marca en ámbar); después las miniaturas, **de la más nueva a la más
+  antigua**. Cada archivo en camino es una miniatura que «respira» hasta que el
+  servidor responde. La cámara del campo toma calidad completa porque el campo lo
+  declara (`input.ScanFile(25 << 20).KeepsFullQuality()`).
+- **Visor dentro de la ficha**, fijo sobre las miniaturas, como máximo media
+  pantalla: tocar una miniatura la abre ahí (PDF con sus páginas, foto con zoom) y
+  la marca en ámbar; «Cámara» muestra ahí la imagen en vivo con el disparo redondo
+  abajo y el glifo del joystick arriba a la izquierda (cualquier botón toma la foto).
+  La cámara **sigue en vivo** tras cada foto (una panendoscopía lleva varias). La
+  barra del visor: − + imprimir ⛶ ✕; al abrirse se desplaza solo a la vista.
+- **Quitar con ✕** solo mientras la atención está abierta y el paciente es de la
+  agenda de hoy (`model.Definition.StaffAlsoDeletes` en `attachment` + regla Delete
+  del módulo). Quien no puede borrar no ve la ✕; quien no puede crear no ve la zona
+  (`view.BrowserDeps.Can` → `crudview.Config.Can`).
+- **El servicio reservado decide el formulario** (`service_form`): una reserva de
+  Panendoscopía abre el **informe** en lugar de motivo, diagnóstico y prescripción.
+  Elegir la reserva abre el informe con la plantilla del examen normal (indicación =
+  el motivo) sin guardar nada; el primer cambio crea la ficha y su informe, y desde
+  ahí cada cambio se guarda solo (D30). Toda ficha guardada ofrece el mosaico
+  «Receta» (desde la prescripción, D29) y la de panendoscopía además «Informe»,
+  junto a «Cámara» y «Archivo»: dibujan el PDF en el visor con las fotos de la
+  ficha y lo vuelven a dibujar con cada cambio
+  (`crudview`: `OneRowPerParent`, `view.PrintableRecord`, `BrowserDeps.Documents`).
+- **Reserva pendiente:** se ve en la agenda, no se elige y dice por qué («confírmela
+  en recepción para atender»).
+- **Periféricos:** el menú de la persona ofrece «Periféricos · Probar» en toda app
+  con cámara: cámara, joystick, contadores grandes y la última captura, sin guardar
+  nada (`components/peripheralcheck`, `layout/app/peripherals.go`).
+
+## La demo
+
+`seed.Demo.Cases` trae un caso por profesional, elegido con `?case=N` o desde el
+menú de la persona: «Medicina general» (Dra. Soto), «Box de gastroscopía»
+(Dr. Rojas; cámara y joystick simulados: la tecla J es el botón; Juan Pérez viene
+con una reserva de Panendoscopía) y «Recepción»
+(no es médico). Cada caso trae un registro por situación: paciente sin fichas, con
+fichas sin adjuntos, con adjuntos, reserva pendiente. `tests/demo_test.go` abre
+cada caso (`demotest.EveryCase`). Historias: H-ENCOUNTER-01 a 10 (`stories/`).
+
 ## Error de diseño descartado
 
 Una iteración anterior de este trabajo propuso un buscador de paciente por
@@ -84,17 +139,3 @@ RUT (reutilizando `patient_directory.find_patient_by_rut`). Es el patrón
 equivocado: obliga al doctor a escribir algo que el sistema ya sabe por la
 reserva confirmada. El diseño correcto es agenda-primero, cero búsqueda —
 documentado arriba.
-
-## Estado
-
-- [x] `attention_at` default a `time.Now()` (clinical_encounter v0.1.9).
-- [x] Picker de agenda del día (reservas confirmadas, pre-carga de historial
-      por paciente).
-- [x] Resolución de identidad del doctor vía `staff_manager` + `auth.OpMe`.
-- [x] Pre-llenado del borrador nuevo (`crudview.Config.NewRecord`,
-      layout v0.2.52), fijado por
-      `tests/ui_agenda_wasm_test.go`.
-
-Lo único que este módulo NO valida todavía es que el picker se vea con datos
-reales en el navegador: la base de desarrollo no tiene reservas confirmadas
-(ver **B3** en `docs/MASTER.md`).

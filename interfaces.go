@@ -1,6 +1,9 @@
 package clinical_encounter
 
-import "webtyp.com/time"
+import (
+	"webtyp.com/fmt"
+	"webtyp.com/time"
+)
 
 // RecipeReader es la parte de service_catalog que este módulo utiliza.
 // Ejemplo: ids, qtys, err := r.ServiceRecipe("t1", "svc1")
@@ -45,14 +48,31 @@ type PatientReader interface {
 	PatientBirthdate(tenantID, id string) (birthdate string, found bool, err error)
 }
 
-// ServiceReader es la parte de service_catalog que este módulo usa: el nombre del servicio de una reserva.
+// ServiceReader es la parte de service_catalog que este módulo usa: el nombre del servicio de una reserva y los
+// servicios activos para elegir en «Formulario por servicio».
 // Ejemplo: name, _, _, _, err := s.ServiceCard("t1", "svc1")
+// Ejemplo: opts, err := s.ServiceOptions("t1") // [{Key: "svc1", Value: "Panendoscopía"}]
 type ServiceReader interface {
 	ServiceCard(tenantId, serviceId string) (name string, price float64, currency string, active bool, err error)
+	ServiceOptions(tenantID string) ([]fmt.KeyValue, error)
 }
 
 // Notifier avisa, sin datos, a los navegadores donde un usuario tiene sesión (la app pasa backend.Deps.Notices).
 // Ejemplo: n.Notify(userID, AgendaChanged)
 type Notifier interface {
 	Notify(userID, topic string)
+}
+
+// PatientsOfUser entrega los pacientes de la agenda de hoy de una cuenta (la app pasa appointment_booking): las
+// reglas de sincronía bajan sus fichas.
+// Ejemplo: ids, err := p.PatientsOf("u1")
+type PatientsOfUser interface {
+	PatientsOf(userID string) ([]string, error)
+}
+
+// VisitsOfPatients entrega las fichas de esos pacientes (este mismo módulo, que la app busca al preguntar porque las
+// reglas se declaran antes de armarlo).
+// Ejemplo: ids, err := v.VisitsOf([]string{"p1"})
+type VisitsOfPatients interface {
+	VisitsOf(patientIDs []string) ([]string, error)
 }

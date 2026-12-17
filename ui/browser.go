@@ -30,7 +30,11 @@ const (
 	// textConfirmAtReception explica por qué una reserva que no se atiende (pendiente) no se puede elegir.
 	textConfirmAtReception lang.Text = "confirm it at reception to attend"
 	// textNoRecords es lo que muestra la lista sin fichas: qué va ahí y cómo crear la primera.
-	textNoRecords lang.Text = "Choose a patient from today's agenda; if they have no records yet, press + to create the first one"
+	textNoRecords        lang.Text = "Choose a patient from today's agenda; if they have no records yet, press + to create the first one"
+	textServiceForms     lang.Text = "Form per service"
+	textServiceFormsHelp lang.Text = "Which form opens when a service is booked: the panendoscopy report or the basic consultation"
+	textFormConsultation lang.Text = "Consultation"
+	textFormPanendoscopy lang.Text = "Panendoscopy report"
 )
 
 // statusText es la etiqueta visible de un estado de reserva.
@@ -75,10 +79,11 @@ func optionOf(e clinicalencounter.AgendaEntry) selectsearch.SsOption {
 // doctorAgenda es la agenda del día del profesional con sesión y la reserva elegida. La lista de fichas es el
 // presenter estándar de medical_history filtrado por el paciente de esa reserva (view.WithFilter).
 type doctorAgenda struct {
-	caller router.Caller
-	zone   time.Zone
-	picker *selectsearch.SelectSearch
-	list   *crudview.CrudView
+	caller    router.Caller
+	zone      time.Zone
+	picker    *selectsearch.SelectSearch
+	list      *crudview.CrudView
+	presenter view.Presenter // las fichas del paciente elegido (el de list)
 
 	opened bool
 	agenda clinicalencounter.MyAgendaResult
@@ -113,7 +118,9 @@ func (a *doctorAgenda) loadAgenda() {
 		})
 }
 
-// choose fija la reserva elegida y recarga la lista: el filtro ahora es su paciente.
+// choose fija la reserva elegida y recarga la lista (el filtro ahora es su paciente) y abre el formulario de esa
+// reserva: su ficha si ya existe; si no, una ficha nueva con el formulario de su servicio y su plantilla, que se guarda
+// con el primer cambio del doctor (elegir mal un paciente no deja una ficha vacía).
 func (a *doctorAgenda) choose(reservationID string) {
 	a.chosen = clinicalencounter.AgendaEntry{}
 	for _, e := range a.agenda.Entries {
@@ -121,9 +128,30 @@ func (a *doctorAgenda) choose(reservationID string) {
 			a.chosen = e
 		}
 	}
-	if a.list != nil {
-		a.list.Reload(nil)
+	if a.list == nil {
+		return
 	}
+	a.list.Reload(func(err error) {
+		if err != nil || a.chosen.ReservationId == "" {
+			return
+		}
+		if id := a.visitOfChosen(); id != "" {
+			a.list.SelectID(id)
+			return
+		}
+		a.list.New()
+	})
+}
+
+// visitOfChosen es la ficha de la reserva elegida entre las listadas, o "" si aún no tiene.
+func (a *doctorAgenda) visitOfChosen() string {
+	for _, it := range a.presenter.Items() {
+		if v, ok := a.presenter.Select(it.ID).(*clinicalencounter.MedicalHistory); ok && v.ReservationId == a.chosen.ReservationId {
+			return it.ID
+		}
+	}
+	a.presenter.Deselect()
+	return ""
 }
 
 // patientFilter es el filtro de cada lectura de fichas: el paciente elegido (ninguno = ninguna ficha).
@@ -140,7 +168,8 @@ func (a *doctorAgenda) opening(crudview.ListView) {
 }
 
 // newRecord siembra la ficha nueva con el profesional y la reserva elegida: el doctor no escribe lo que el sistema
-// ya sabe.
+// ya sabe. Una reserva de panendoscopía abre su informe en lugar de la consulta (crudview guarda la ficha al instante
+// y el informe parte con el examen normal).
 func (a *doctorAgenda) newRecord() model.Model {
 	rec := &clinicalencounter.MedicalHistory{
 		DoctorId:                a.agenda.StaffId,
@@ -154,6 +183,13 @@ func (a *doctorAgenda) newRecord() model.Model {
 		rec.PatientRutSnapshot = a.chosen.PatientDocument
 		rec.ReservationId = a.chosen.ReservationId
 		rec.ServiceId = a.chosen.ServiceId
+		rec.PatientAgeSnapshot = a.chosen.PatientAge
+		// El formulario lo decide el servicio reservado (el servidor lo vuelve a fijar desde service_form): el de un
+		// procedimiento reemplaza motivo, diagnóstico y prescripción por su informe, y el motivo es el servicio.
+		rec.FormKind = a.chosen.FormKind
+		if rec.FormKind == clinicalencounter.FormPanendoscopy {
+			rec.Reason = a.chosen.ServiceName
+		}
 	}
 	return rec
 }
@@ -168,6 +204,7 @@ func Screens(d view.BrowserDeps) []view.Screen {
 		picker: &selectsearch.SelectSearch{Placeholder: textPickPatient, Search: selectsearch.SearchNever, StartOpen: true},
 	}
 	a.picker.OnSelect = func(id, _ string) { a.choose(id) }
+	a.presenter = clinicalencounter.NewView(d.Caller, view.WithFilter(a.patientFilter), view.WithEmpty(textNoRecords))
 	if d.Notices != nil {
 		d.Notices.Subscribe(clinicalencounter.AgendaChanged, func(events.Event) {
 			if a.opened {
@@ -178,8 +215,9 @@ func Screens(d view.BrowserDeps) []view.Screen {
 
 	v, err := crudview.New(crudview.Config{
 		ParentID:   ID,
-		Presenter:  clinicalencounter.NewView(d.Caller, view.WithFilter(a.patientFilter), view.WithEmpty(textNoRecords)),
+		Presenter:  a.presenter,
 		IDs:        d.IDs,
+		Can:        d.Can,
 		Scope:      a.picker,
 		HideSearch: true,
 		List: func(selected *dom.SignalString, onSelect func(model.Item)) crudview.ListView {
@@ -187,11 +225,12 @@ func Screens(d view.BrowserDeps) []view.Screen {
 		},
 		OnAfterReload: a.opening,
 		NewRecord:     a.newRecord,
+		Documents:     d.Documents,
 	})
 	if err != nil {
 		// Error de configuración: se ve en la pantalla, nunca un menú al que le falta la ficha sin decir por qué.
 		return []view.Screen{{ID: ID, Label: Label, Icon: string(svg.Icon(ID)), PrimaryCard: html.P().Text(err.Error()),
-			Permission: model.ResourceOf(&clinicalencounter.MedicalHistoryModel), Help: Label}}
+			Permission: model.ResourceOf(&clinicalencounter.MedicalHistoryModel), Help: Label}, serviceFormsScreen(d)}
 	}
 	a.list = v
 	cards := v.Cards() // la ficha en la tarjeta principal; agenda del día y atenciones en la lateral
@@ -204,5 +243,34 @@ func Screens(d view.BrowserDeps) []view.Screen {
 		Focus:         cards.Focus,
 		Permission:    model.ResourceOf(&clinicalencounter.MedicalHistoryModel),
 		Help:          Label,
-	}}
+	}, serviceFormsScreen(d)}
+}
+
+// FormLabel es el texto que ve la administradora para un formulario (clinicalencounter.Form*).
+//
+// Ejemplo: FormLabel(clinicalencounter.FormPanendoscopy) // "Informe de panendoscopía"
+func FormLabel(kind string) string {
+	if kind == clinicalencounter.FormPanendoscopy {
+		return lang.Translate(textFormPanendoscopy).String()
+	}
+	return lang.Translate(textFormConsultation).String()
+}
+
+// serviceFormsScreen es «Formulario por servicio»: la lista de servicios con formulario propio; elegir el servicio y el
+// formulario crea la fila. Un servicio sin fila abre la consulta.
+func serviceFormsScreen(d view.BrowserDeps) view.Screen {
+	choices := []fmt.KeyValue{
+		{Key: clinicalencounter.FormConsultation, Value: FormLabel(clinicalencounter.FormConsultation)},
+		{Key: clinicalencounter.FormPanendoscopy, Value: FormLabel(clinicalencounter.FormPanendoscopy)},
+	}
+	return view.Screen{
+		ID:            ServiceFormsID,
+		Label:         textServiceForms,
+		Icon:          string(svg.Icon(ID)),
+		Permission:    model.ResourceOf(&clinicalencounter.ServiceFormModel),
+		Presenter: clinicalencounter.NewServiceFormView(d.Caller,
+			view.WithOptions(clinicalencounter.ServiceForm_.FormKind, choices...),
+			view.WithDescription(textServiceFormsHelp)),
+		OptionSources: []view.Presenter{clinicalencounter.NewServiceChoiceView(d.Caller)},
+	}
 }

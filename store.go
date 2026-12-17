@@ -14,3 +14,15 @@ func (m *Module) StoreEncounterSupply() crud.Store { return m.store }
 // de la app).
 // Ejemplo: store := m.StoreAttachment()
 func (m *Module) StoreAttachment() crud.Store { return m.store }
+
+// StoreAddendum es el almacenamiento de addendum (adendas de fichas completadas).
+// Ejemplo: store := m.StoreAddendum()
+func (m *Module) StoreAddendum() crud.Store { return m.store }
+
+// StoreEndoscopyReport es el almacenamiento de endoscopy_report.
+// Ejemplo: store := m.StoreEndoscopyReport()
+func (m *Module) StoreEndoscopyReport() crud.Store { return m.store }
+
+// StoreServiceForm es el almacenamiento de service_form.
+// Ejemplo: store := m.StoreServiceForm()
+func (m *Module) StoreServiceForm() crud.Store { return m.store }

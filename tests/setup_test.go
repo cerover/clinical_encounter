@@ -7,6 +7,7 @@ import (
 	"webtyp.com/events"
 	"webtyp.com/orm"
 	"webtyp.com/storage/mem"
+	"webtyp.com/time"
 )
 
 type mockPublisher struct{ Events []events.Event }
@@ -22,9 +23,18 @@ var _ events.Publisher = (*mockPublisher)(nil)
 func setup(t *testing.T) *clinicalencounter.Module {
 	t.Helper()
 	db := orm.New(mem.New())
-	m, err := clinicalencounter.New(db, clinicalencounter.Deps{TenantID: "t1"})
+	m, err := clinicalencounter.New(db, clinicalencounter.Deps{TenantID: "t1", Zone: clinicZone})
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
 	return m
 }
+
+// clinicZone es la zona de la clínica de las pruebas: el módulo la exige (Deps.Zone).
+var clinicZone = func() time.Zone {
+	z, err := time.LoadZone("America/Santiago")
+	if err != nil {
+		panic(err)
+	}
+	return z
+}()

@@ -55,6 +55,9 @@ func (m *Module) CreateVisit(args CreateVisitArgs) (*MedicalHistory, error) {
 		DoctorSpecialtySnapshot: args.DoctorSpecialtySnapshot,
 		UpdatedAt:               time.NowNano(),
 	}
+	if err := m.fillServerFields(record); err != nil {
+		return nil, err
+	}
 
 	if err := m.db.Create(record); err != nil {
 		return nil, err
@@ -117,6 +120,19 @@ func (m *Module) ListVisitsByPatient(tenantId, patientId string) ([]*MedicalHist
 		return nil, err
 	}
 	return results, nil
+}
+
+// VisitsOf devuelve los ids de todas las fichas de esos pacientes (VisitsOfPatients): las que el equipo del
+// profesional guarda con sus informes, adjuntos y adendas (D22). Ninguno si no hay pacientes.
+func (m *Module) VisitsOf(patientIDs []string) ([]string, error) {
+	if len(patientIDs) == 0 {
+		return nil, nil
+	}
+	var ids []string
+	err := m.store.ReadAll(func() model.Model { return &MedicalHistory{} },
+		crud.Query{Conditions: []storage.Condition{storage.In(MedicalHistory_.PatientId, anyOf(patientIDs))}},
+		func(rec model.Model) { ids = append(ids, rec.(*MedicalHistory).Id) })
+	return ids, err
 }
 
 func (m *Module) ListVisitsPaged(tenantId, patientId, after string, limit int64) ([]*MedicalHistory, error) {

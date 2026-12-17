@@ -23,6 +23,7 @@
 | [TestSeedLoad](../tests/seed_test.go) | regla |
 | [TestSeedLoadTwice](../tests/seed_test.go) | regla |
 | [TestSeed_DemoHasOneCasePerStateReadableFromTheScreen](../tests/seed_test.go) | La demo trae un caso por estado (ficha con adjuntos, ficha sin adjuntos, sin fichas) y cada uno se lee por la misma operación y validación que la pantalla |
+| [TestDemo_EveryCaseOpens](../tests/demo_test.go) | Cada caso de la demo (medicina general, box de gastroscopía con cámara y joystick simulados, recepción) abre y muestra sus pantallas en el navegador |
 | [TestSentinelErrorTexts](../tests/sentinels_test.go) | regla |
 | [TestStage3_SupplyRules](../tests/supply_test.go) | regla |
 | [TestStage4_SupplyOperations](../tests/supply_test.go) | regla |
@@ -40,6 +41,27 @@
 | [TestAttachment_AddedToAnOpenVisit](../tests/attachment_test.go) | Un PDF subido a una ficha abierta queda como adjunto de esa ficha, con tipo y tamaño leídos de los bytes |
 | [TestAttachment_ClosedVisitRefusesIt](../tests/attachment_test.go) | Una ficha cerrada rechaza el adjunto con ErrVisitClosed |
 | [TestAttachment_RefusedTypeIsNotStored](../tests/attachment_test.go) | Un archivo de tipo no permitido no se guarda |
-| [TestAttachment_ListNeedsAVisit](../tests/attachment_test.go) | Listar adjuntos sin ficha responde ErrAttachmentNeedsVisit |
+| [TestAttachment_ListNeedsAVisit](../tests/attachment_test.go) | Listar adjuntos sin ficha responde ErrNeedsVisit |
 | [TestAttachment_RemovedWhileTheVisitIsOpen](../tests/attachment_test.go) | Mientras la ficha está abierta, la ✕ quita el adjunto |
 | [TestAttachment_ClosedVisitKeepsIt](../tests/attachment_test.go) | Cerrada la atención, el adjunto queda y la ✕ responde ErrVisitClosed |
+| [TestAttachment_NumberedInItsVisitAndCounted](../tests/attachment_test.go) | cada adjunto lleva su número en la ficha (1, 2, 3…), el de uno quitado no se reutiliza, y la ficha cuenta sus adjuntos para la lista (D14, D33) |
+| [TestMigrate_CreatesReportAfterMedicalHistory](../migrate/migrate_test.go) | el informe se crea después de la ficha a la que apunta; service_form existe |
+| [TestFormKind_TheBookedServiceChoosesTheForm](../tests/endoscopy_report_test.go) | el servicio reservado (service_form) decide el formulario; solo la panendoscopía muestra el informe |
+| [TestFormKind_UnknownFormIsRefused](../tests/endoscopy_report_test.go) | service_form solo acepta formularios que existen |
+| [TestEndoscopyReport_StartsWithTheNormalExam](../tests/endoscopy_report_test.go) | el informe nuevo parte con la indicación y el examen normal |
+| [TestEndoscopyReport_ClosedVisitRefusesChanges](../tests/endoscopy_report_test.go) | con la ficha cerrada el informe no cambia (D15) |
+| [TestEndoscopyReport_ReadNeedsAVisit](../tests/endoscopy_report_test.go) | el informe se lee siempre de una ficha |
+| [TestPhotoColumns_ByCount](../tests/endoscopy_report_test.go) | 1–2 fotos → 2 columnas, 3–6 → 3, 7 o más → 4 |
+| [TestDocument_TwelvePhotosStayOnTheFirstPage](../tests/endoscopy_report_test.go) | 12 fotos caben en la hoja 1 |
+| [TestDocument_ThirteenthPhotoGoesToTheAnnex](../tests/endoscopy_report_test.go) | desde la foto 13, hoja «Anexo de imágenes» al mismo tamaño |
+| [TestDocument_ReadsTheVisitAndTheData](../tests/endoscopy_report_test.go) | paciente, edad, fecha y firma desde la ficha; ureasa según el dato; sin diseño de la clínica |
+| [TestPrescription_ReadsThePrescriptionOfTheVisit](../tests/endoscopy_report_test.go) | la receta sale de la prescripción de la ficha, con paciente, fecha y firma; sin fotos ni diseño de la clínica (D29) |
+| [TestAddendum_OnlyOnACompletedVisit](../tests/addendum_test.go) | una adenda es solo para fichas completadas y conserva texto, autor y hora (D28) |
+| [TestAddendum_OnlyTheVisitsProfessional](../tests/addendum_test.go) | solo el profesional de la ficha agrega una adenda |
+| [TestVisit_ChangeAfterClosingAsksForAnAddendum](../tests/addendum_test.go) | un cambio que llega para una ficha ya cerrada pide una adenda (D28) |
+| [TestAddendum_ShownOnlyUnderACompletedVisit](../tests/addendum_test.go) | las adendas se ven bajo la ficha solo cuando está completada (D28) |
+| [TestClinicalRecord_KeepsVersionsFifteenYears](../tests/addendum_test.go) | la ficha, el informe y las adendas guardan sus versiones 15 años (D24) |
+| [TestSync_OnlyTodaysPatientsVisits](../tests/sync_test.go) | el equipo recibe las fichas de los pacientes de la agenda de hoy y sus adendas; sin agenda, nada (D22) |
+| [TestServiceChoiceListsCatalogServices](../tests/endoscopy_report_test.go) | leer `service_choice` devuelve los servicios activos del catálogo |
+| [TestServiceFormKeepsServiceName](../tests/endoscopy_report_test.go) | crear `service_form` guarda el nombre del servicio desde `ServiceCard` |
+| [TestServiceFormOneRowPerService](../tests/endoscopy_report_test.go) | crear una segunda fila de `service_form` para el mismo servicio devuelve error |

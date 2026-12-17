@@ -83,6 +83,9 @@ func (m *Module) MyAgenda(args MyAgendaArgs) (*MyAgendaResult, error) {
 		if i < len(statuses) {
 			e.ReservationStatus = statuses[i]
 		}
+		if e.FormKind, err = m.formOf(e.ServiceId); err != nil {
+			return nil, err
+		}
 		out.Entries = append(out.Entries, e)
 	}
 

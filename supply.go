@@ -19,7 +19,9 @@ func (m *Module) ListSupplyUseold(tenantId, encounterId string) ([]*EncounterSup
 	qb := m.db.Query(&rec).
 		Where(EncounterSupply_.TenantId).Eq(tenantId).
 		Where(EncounterSupply_.EncounterId).Eq(encounterId)
-	return ReadAllEncounterSupply(qb)
+	var list EncounterSupplyList
+	err := qb.ReadList(&list)
+	return list, err
 }
 
 func (m *Module) UpsertSupplyUseold(args UpsertSupplyUseArgs) (*EncounterSupply, error) {
@@ -63,7 +65,7 @@ func (m *Module) UpsertSupplyUseold(args UpsertSupplyUseArgs) (*EncounterSupply,
 	qb := m.db.Query(&existing).
 		Where(EncounterSupply_.Id).Eq(args.Id).
 		Where(EncounterSupply_.TenantId).Eq(args.TenantId)
-	_, err = ReadOneEncounterSupply(qb, &existing)
+	err = qb.ReadOne()
 	if err != nil {
 		if orm.IsNotFound(err) {
 			return nil, ErrSupplyNotFound
@@ -98,7 +100,7 @@ func (m *Module) DeleteSupplyUseold(tenantId, id string) error {
 	qb := m.db.Query(&existing).
 		Where(EncounterSupply_.Id).Eq(id).
 		Where(EncounterSupply_.TenantId).Eq(tenantId)
-	_, err := ReadOneEncounterSupply(qb, &existing)
+	err := qb.ReadOne()
 	if err != nil {
 		if orm.IsNotFound(err) {
 			return ErrSupplyNotFound
@@ -128,7 +130,9 @@ func (m *Module) ListPendingSupplyold(tenantId string) ([]*EncounterSupply, erro
 	qb := m.db.Query(&rec).
 		Where(EncounterSupply_.TenantId).Eq(tenantId).
 		Where(EncounterSupply_.Status).Eq(SupplyPendingDeduction)
-	return ReadAllEncounterSupply(qb)
+	var list EncounterSupplyList
+	err := qb.ReadList(&list)
+	return list, err
 }
 
 func (m *Module) RetrySupplyUseold(tenantId, id, by string) (*EncounterSupply, error) {
@@ -143,7 +147,7 @@ func (m *Module) RetrySupplyUseold(tenantId, id, by string) (*EncounterSupply, e
 	qb := m.db.Query(&existing).
 		Where(EncounterSupply_.Id).Eq(id).
 		Where(EncounterSupply_.TenantId).Eq(tenantId)
-	_, err := ReadOneEncounterSupply(qb, &existing)
+	err := qb.ReadOne()
 	if err != nil {
 		if orm.IsNotFound(err) {
 			return nil, ErrSupplyNotFound

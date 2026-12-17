@@ -96,6 +96,9 @@ func setUpDoctorWithTodaySchedule(admin *apptest.Session, g Given) (todayDate st
 
 var clsSsOption = selectsearch.ClsSsOption
 
+// clsSsHeader abre de nuevo la lista de reservas: elegir una la cierra.
+var clsSsHeader = selectsearch.ClsSsHeader
+
 var clsTargetRow = targetlist.NameTargetList.Class(targetlist.PartRow)
 
 // UseFormForServiceOnScreen: la administradora abre «Formulario por servicio», agrega una fila con el formulario y el

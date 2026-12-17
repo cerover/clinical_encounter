@@ -7,6 +7,7 @@ import (
 	"webtyp.com/components/mediaviewer"
 	"webtyp.com/components/targetdate"
 	"webtyp.com/lang"
+	"webtyp.com/layout/crudview"
 )
 
 // textReport es la miniatura que abre el informe en el visor (layout/crudview).
@@ -46,10 +47,11 @@ var FormChosenByTheBookedService = apptest.Story[Given]{
 		// «Informe» lo arma en el visor de la ficha.
 		viewer := doc.Find(mediaviewer.NameMediaViewer.Root())
 		viewer.ExpectGone()
-		doc.FindButton(textReport).Click()
+		doc.Find(crudview.NameCrudView.Class("child-camera")).WithText(textReport).Click()
 		viewer.ExpectVisible()
 
 		// Consulta con el mismo doctor: la ficha básica; la de panendoscopía sigue en la lista.
+		doc.Find(clsSsHeader).Click()
 		doc.Find(clsSsOption).WithText("10:00").Click()
 		doc.Find(targetdate.NameTargetDate.Class(targetdate.PartRow)).WithText("Panendoscopía").ExpectVisible()
 		doc.FindField(clinicalencounter.MedicalHistory_.Reason).ExpectVisible()

@@ -49,7 +49,8 @@ var AttachmentsShowAsTilesAndCrossRemoves = apptest.Story[Given]{
 			apptest.File{Name: "informe.pdf", Content: sampleReport})
 		tiles.ExpectCount(2)
 		doc.Find(thumbstrip.NameThumbStrip.Class(thumbstrip.PartUpload)).ExpectGone()
-		tiles.Child(thumbstrip.NameThumbStrip.Class(thumbstrip.PartImage)).ExpectVisible()
+		// La foto se ve: su miniatura muestra la imagen (las más nuevas van primero, así que se busca por su tipo).
+		doc.Find(thumbstrip.NameThumbStrip.Class(thumbstrip.PartImage)).WithAttr("alt", "PNG").ExpectVisible()
 		// La miniatura de un archivo que no es foto dice su tipo («PDF»).
 		pdf := tiles.WithText("PDF")
 		pdf.ExpectCount(1)
@@ -66,8 +67,9 @@ var AttachmentsShowAsTilesAndCrossRemoves = apptest.Story[Given]{
 		doc.Find(mediaviewer.NameMediaViewer.Class(mediaviewer.PartClose)).Click()
 		viewer.ExpectGone()
 
-		// La ✕ del PDF lo quita: queda solo la foto.
+		// La ✕ del PDF pide confirmar y, confirmado, lo quita: queda solo la foto.
 		pdf.Child(thumbstrip.NameThumbStrip.Class(thumbstrip.PartRemove)).Click()
+		doc.Find(crudview.NameCrudView.Class("delconfirm-btn-danger")).Click()
 		tiles.ExpectCount(1)
 		pdf.ExpectCount(0)
 
