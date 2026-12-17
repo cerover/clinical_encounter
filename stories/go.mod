@@ -7,9 +7,9 @@ replace github.com/veltylabs/clinical_encounter => ..
 require (
 	github.com/veltylabs/clinical_encounter v0.2.114
 	webtyp.com/apptest v0.0.17
-	webtyp.com/components v0.8.102
+	webtyp.com/components v0.8.103
 	webtyp.com/lang v0.1.25
-	webtyp.com/layout v0.3.196
+	webtyp.com/layout v0.3.197
 	webtyp.com/widget v0.6.61
 )
 

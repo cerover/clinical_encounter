@@ -3,7 +3,7 @@ module github.com/veltylabs/clinical_encounter
 go 1.27.4
 
 require (
-	webtyp.com/components v0.8.102
+	webtyp.com/components v0.8.103
 	webtyp.com/crud v0.0.55
 	webtyp.com/dbsync v0.3.126
 	webtyp.com/ddl v0.0.68
@@ -16,7 +16,7 @@ require (
 	webtyp.com/html v0.0.36
 	webtyp.com/input v0.2.20
 	webtyp.com/lang v0.1.25
-	webtyp.com/layout v0.3.196
+	webtyp.com/layout v0.3.197
 	webtyp.com/model v0.2.37
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.2
