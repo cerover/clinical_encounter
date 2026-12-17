@@ -3,12 +3,12 @@ module github.com/veltylabs/clinical_encounter
 go 1.27.4
 
 require (
-	webtyp.com/components v0.8.99
+	webtyp.com/components v0.8.100
 	webtyp.com/crud v0.0.54
 	webtyp.com/dbsync v0.3.122
 	webtyp.com/ddl v0.0.67
-	webtyp.com/document v0.0.6
-	webtyp.com/dom v0.13.42
+	webtyp.com/document v0.0.7
+	webtyp.com/dom v0.13.45
 	webtyp.com/events v0.1.23
 	webtyp.com/files v0.0.4
 	webtyp.com/fmt v1.0.5
@@ -16,8 +16,8 @@ require (
 	webtyp.com/html v0.0.36
 	webtyp.com/input v0.2.20
 	webtyp.com/lang v0.1.25
-	webtyp.com/layout v0.3.190
-	webtyp.com/model v0.2.36
+	webtyp.com/layout v0.3.191
+	webtyp.com/model v0.2.37
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.2
 	webtyp.com/orm v0.12.77
@@ -27,7 +27,7 @@ require (
 	webtyp.com/svg v0.3.46
 	webtyp.com/time v0.6.8
 	webtyp.com/unixid v0.3.7
-	webtyp.com/view v0.6.132
+	webtyp.com/view v0.6.133
 )
 
 require (
@@ -59,9 +59,9 @@ require (
 	webtyp.com/media v0.0.53 // indirect
 	webtyp.com/outbox v0.1.78 // indirect
 	webtyp.com/preferences v0.0.32 // indirect
-	webtyp.com/print v0.0.4 // indirect
+	webtyp.com/print v0.0.6 // indirect
 	webtyp.com/rpc v0.2.62 // indirect
 	webtyp.com/securityevent v0.0.12 // indirect
 	webtyp.com/widget v0.6.61 // indirect
-	webtyp.com/widgetstyle v0.0.10 // indirect
+	webtyp.com/widgetstyle v0.0.11 // indirect
 )
