@@ -9,7 +9,7 @@ require (
 	webtyp.com/apptest v0.0.17
 	webtyp.com/components v0.8.103
 	webtyp.com/lang v0.1.25
-	webtyp.com/layout v0.3.198
+	webtyp.com/layout v0.3.199
 	webtyp.com/widget v0.6.61
 )
 
@@ -56,7 +56,7 @@ require (
 	webtyp.com/form v0.4.98 // indirect
 	webtyp.com/gamepad v0.0.4 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
-	webtyp.com/html v0.0.36 // indirect
+	webtyp.com/html v0.0.42 // indirect
 	webtyp.com/icons v0.0.62 // indirect
 	webtyp.com/idempotency v0.1.41 // indirect
 	webtyp.com/image v0.1.30 // indirect
