@@ -61,7 +61,7 @@ require (
 	webtyp.com/idempotency v0.1.41 // indirect
 	webtyp.com/image v0.1.30 // indirect
 	webtyp.com/input v0.2.20 // indirect
-	webtyp.com/js v0.1.13 // indirect
+	webtyp.com/js v0.1.14 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.6 // indirect
 	webtyp.com/keyring v0.2.11 // indirect

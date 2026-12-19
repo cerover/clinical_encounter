@@ -21,7 +21,7 @@ require (
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.2
 	webtyp.com/orm v0.12.78
-	webtyp.com/pdf v0.1.60
+	webtyp.com/pdf v0.1.62
 	webtyp.com/router v0.5.28
 	webtyp.com/storage v0.2.16
 	webtyp.com/svg v0.3.56
@@ -50,7 +50,7 @@ require (
 	webtyp.com/icons v0.0.62 // indirect
 	webtyp.com/idempotency v0.1.41 // indirect
 	webtyp.com/image v0.1.30 // indirect
-	webtyp.com/js v0.1.13 // indirect
+	webtyp.com/js v0.1.14 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.6 // indirect
 	webtyp.com/media v0.0.54 // indirect
