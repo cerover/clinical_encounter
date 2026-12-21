@@ -36,7 +36,7 @@ var demoServices = []struct{ id, name string }{
 	{demoPanendoscopy, "Panendoscopía"},
 }
 
-// demoLetterhead es el diseño de una clínica inventada: la aplicación real pone el suyo (Browser.Letterhead).
+// demoLetterhead es el diseño de una clínica inventada: la aplicación real lo toma de la pantalla «Institución» (webtyp.com/organization).
 var demoLetterhead = document.Letterhead{Unit: "Unidad de Endoscopía", Footer: "Dirección y teléfono de la clínica"}
 
 // Los casos de la demo: quién la usa y dónde. El box de gastroscopía simula la cámara y el joystick cuando el

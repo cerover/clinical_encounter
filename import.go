@@ -59,3 +59,59 @@ func (m *Module) ImportVisit(v MedicalHistory) (*MedicalHistory, error) {
 	}
 	return &v, nil
 }
+
+// ImportAttachment guarda el **enlace** a un adjunto de un sistema anterior cuyo archivo ya está en el almacén de
+// archivos de la app (la carpeta de FILES_LOCATION): no copia ni lee bytes. a.File es la ruta del archivo dentro de
+// esa carpeta (la clave con que crud lo descarga); a.FileType, su tipo («image/jpeg», «application/pdf»); a.FileSize,
+// su tamaño si se conoce (0 si no). Requiere id, tenant, ficha existente, archivo, tipo y el momento real en que se
+// guardó (CreatedAt > 0). La primera vez le da su número en la ficha (el siguiente, D33) y la ficha suma uno a sus
+// adjuntos; importar otra vez el mismo id actualiza el enlace y conserva su número, de modo que repetir deja lo mismo.
+// Importar los adjuntos de una ficha en el orden en que se tomaron deja los números en ese orden. Como ImportVisit:
+// no publica eventos ni abre transacción.
+//
+// Ejemplo: a, err := enc.ImportAttachment(Attachment{Id: "1705189100000000000.1", TenantId: t,
+//
+//	MedicalHistoryId: "1705189083340000000.1", File: "patientcare/panendoscopia/1705189083340000000.1/1705189100000000000.1.jpg",
+//	FileType: "image/jpeg", CreatedAt: at})
+func (m *Module) ImportAttachment(a Attachment) (*Attachment, error) {
+	if a.TenantId == "" {
+		return nil, &model.FieldError{Field: "tenant_id", Err: ErrTenantRequired}
+	}
+	if a.Id == "" || a.MedicalHistoryId == "" || a.File == "" || a.FileType == "" {
+		return nil, ErrMissingArgs
+	}
+	if a.CreatedAt <= 0 {
+		return nil, ErrImportDate
+	}
+	visit, err := m.GetVisit(a.TenantId, a.MedicalHistoryId)
+	if err != nil {
+		return nil, err
+	}
+
+	var existing Attachment
+	err = m.store.ReadOne(&existing, a.Id)
+	switch {
+	case err == nil:
+		if existing.MedicalHistoryId != a.MedicalHistoryId {
+			return nil, ErrAttachmentIdTaken
+		}
+		a.Number = existing.Number
+		if err := m.db.Update(&a, orm.Eq(Attachment_.Id, a.Id), orm.Eq(Attachment_.TenantId, a.TenantId)); err != nil {
+			return nil, err
+		}
+		return &a, nil
+	case model.KindOf(err) != model.ErrorNotFound:
+		return nil, err
+	}
+
+	visit.AttachmentSeq++
+	visit.AttachmentCount++
+	if err := m.db.Update(visit, orm.Eq(MedicalHistory_.Id, visit.Id), orm.Eq(MedicalHistory_.TenantId, visit.TenantId)); err != nil {
+		return nil, err
+	}
+	a.Number = visit.AttachmentSeq
+	if err := m.db.Create(&a); err != nil {
+		return nil, err
+	}
+	return &a, nil
+}

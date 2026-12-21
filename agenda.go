@@ -1,9 +1,6 @@
 package clinical_encounter
 
-import (
-	"webtyp.com/fmt"
-	"webtyp.com/time"
-)
+import "webtyp.com/time"
 
 // MyAgenda resuelve la agenda del día para un profesional identificado por su usuario.
 // Ejemplo: res, err := m.MyAgenda(MyAgendaArgs{UserId: "u1", Date: "2026-12-04"})
@@ -66,7 +63,7 @@ func (m *Module) MyAgenda(args MyAgendaArgs) (*MyAgendaResult, error) {
 			}
 			e.PatientName, e.PatientDocument = name, doc
 			if birth, ok, err := m.patients.PatientBirthdate(tenantID, e.PatientId); err == nil && ok {
-				e.PatientAge = ageOn(birth, today)
+				e.PatientAge = time.AgeYears(birth, today)
 			}
 		}
 		if m.zone.Name() != "" && i < len(starts) {
@@ -90,25 +87,4 @@ func (m *Module) MyAgenda(args MyAgendaArgs) (*MyAgendaResult, error) {
 	}
 
 	return out, nil
-}
-
-// ageOn son los años cumplidos el día today por quien nació el día birth (ambos "YYYY-MM-DD"); 0 si falta alguno o
-// no se pueden leer.
-func ageOn(birth, today string) int64 {
-	if len(birth) < 10 || len(today) < 10 {
-		return 0
-	}
-	by, err1 := fmt.Convert(birth[0:4]).Int64()
-	ty, err2 := fmt.Convert(today[0:4]).Int64()
-	if err1 != nil || err2 != nil || ty < by {
-		return 0
-	}
-	age := ty - by
-	if today[5:10] < birth[5:10] { // aún no llega su cumpleaños este año
-		age--
-	}
-	if age < 0 {
-		return 0
-	}
-	return age
 }

@@ -33,6 +33,19 @@ v, err := enc.ImportVisit(MedicalHistory{
 })
 ```
 
+`ImportAttachment` guarda el **enlace** a un adjunto antiguo (foto o PDF) cuyo archivo ya está en la carpeta de
+archivos de la app (`FILES_LOCATION`): no copia el archivo ni lo guarda en la base, solo su ruta dentro de esa carpeta.
+Le da su número en la ficha y la ficha suma uno a sus adjuntos; repetir no duplica, y un adjunto nunca cambia de ficha
+(`ErrAttachmentIdTaken`).
+
+```go
+a, err := enc.ImportAttachment(Attachment{
+    Id: "1705189100000000000.1", TenantId: t, MedicalHistoryId: "1705189083340000000.1",
+    File: "patientcare/panendoscopia/1705189083340000000.1/1705189100000000000.1.jpg",
+    FileType: "image/jpeg", CreatedAt: at,
+})
+```
+
 ## Mapa de documentación
 
 - [Arquitectura (ARCHITECTURE.md)](docs/ARCHITECTURE.md)

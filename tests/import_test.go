@@ -226,3 +226,91 @@ func TestVisit_PatientWithoutRUT(t *testing.T) {
 		}
 	}
 }
+
+// importedVisit importa una ficha cerrada v1 del paciente p1 para colgarle adjuntos.
+func importedVisit(t *testing.T, m *clinicalencounter.Module, id string) {
+	t.Helper()
+	if _, err := m.ImportVisit(clinicalencounter.MedicalHistory{Id: id, TenantId: "t1", PatientId: "p1", DoctorId: "d1",
+		Reason: "panendoscopía", AttentionAt: 100, PatientNameSnapshot: "Ana", DoctorNameSnapshot: "Dr. Acero"}); err != nil {
+		t.Fatalf("ImportVisit: %v", err)
+	}
+}
+
+func oldPhoto(id, visit string) clinicalencounter.Attachment {
+	return clinicalencounter.Attachment{Id: id, TenantId: "t1", MedicalHistoryId: visit,
+		File: "patientcare/panendoscopia/" + visit + "/" + id + ".jpg", FileType: "image/jpeg", CreatedAt: 1705189100000000000}
+}
+
+func TestImportAttachmentLinksInOrder(t *testing.T) {
+	m := setup(t)
+	importedVisit(t, m, "v1")
+	for i, id := range []string{"f1", "f2"} {
+		a, err := m.ImportAttachment(oldPhoto(id, "v1"))
+		if err != nil {
+			t.Fatalf("ImportAttachment(%s): %v", id, err)
+		}
+		if a.Number != int64(i+1) {
+			t.Errorf("%s: number %d, want %d", id, a.Number, i+1)
+		}
+		if a.File != "patientcare/panendoscopia/v1/"+id+".jpg" {
+			t.Errorf("%s: el enlace debe quedar tal cual, got %q", id, a.File)
+		}
+	}
+	v, err := m.GetVisit("t1", "v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.AttachmentCount != 2 || v.AttachmentSeq != 2 {
+		t.Errorf("la ficha debe contar 2 adjuntos: count %d seq %d", v.AttachmentCount, v.AttachmentSeq)
+	}
+}
+
+func TestImportAttachmentTwiceKeepsNumber(t *testing.T) {
+	m := setup(t)
+	importedVisit(t, m, "v1")
+	if _, err := m.ImportAttachment(oldPhoto("f1", "v1")); err != nil {
+		t.Fatal(err)
+	}
+	again, err := m.ImportAttachment(oldPhoto("f1", "v1"))
+	if err != nil {
+		t.Fatalf("second ImportAttachment: %v", err)
+	}
+	if again.Number != 1 {
+		t.Errorf("repetir conserva el número: got %d", again.Number)
+	}
+	v, _ := m.GetVisit("t1", "v1")
+	if v.AttachmentCount != 1 || v.AttachmentSeq != 1 {
+		t.Errorf("repetir no suma adjuntos: count %d seq %d", v.AttachmentCount, v.AttachmentSeq)
+	}
+}
+
+func TestImportAttachmentNeverMovesToAnotherVisit(t *testing.T) {
+	m := setup(t)
+	importedVisit(t, m, "v1")
+	importedVisit(t, m, "v2")
+	if _, err := m.ImportAttachment(oldPhoto("f1", "v1")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ImportAttachment(oldPhoto("f1", "v2")); err != clinicalencounter.ErrAttachmentIdTaken {
+		t.Fatalf("expected ErrAttachmentIdTaken, got %v", err)
+	}
+}
+
+func TestImportAttachmentRejects(t *testing.T) {
+	m := setup(t)
+	importedVisit(t, m, "v1")
+	noVisit := oldPhoto("f1", "v9")
+	if _, err := m.ImportAttachment(noVisit); err != clinicalencounter.ErrNotFound {
+		t.Errorf("ficha inexistente: expected ErrNotFound, got %v", err)
+	}
+	noDate := oldPhoto("f1", "v1")
+	noDate.CreatedAt = 0
+	if _, err := m.ImportAttachment(noDate); err != clinicalencounter.ErrImportDate {
+		t.Errorf("sin fecha: expected ErrImportDate, got %v", err)
+	}
+	noFile := oldPhoto("f1", "v1")
+	noFile.File = ""
+	if _, err := m.ImportAttachment(noFile); err != clinicalencounter.ErrMissingArgs {
+		t.Errorf("sin archivo: expected ErrMissingArgs, got %v", err)
+	}
+}

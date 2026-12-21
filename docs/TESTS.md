@@ -7,6 +7,10 @@
 | [TestMigrate_CreatesMedicalHistoryTable](../migrate/migrate_test.go) | regla |
 | [TestMyAgenda](../tests/agenda_test.go) | regla |
 | [TestView_ListPopulatesItems](../tests/conformance_test.go) | regla |
+| [TestImportAttachmentLinksInOrder](../tests/import_test.go) | regla |
+| [TestImportAttachmentNeverMovesToAnotherVisit](../tests/import_test.go) | regla |
+| [TestImportAttachmentRejects](../tests/import_test.go) | regla |
+| [TestImportAttachmentTwiceKeepsNumber](../tests/import_test.go) | regla |
 | [TestImportVisitKeepsDates](../tests/import_test.go) | regla |
 | [TestImportVisitMissingReason](../tests/import_test.go) | regla |
 | [TestImportVisitNoDate](../tests/import_test.go) | regla |

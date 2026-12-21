@@ -108,6 +108,9 @@ const (
 	ErrMissingArgs model.Invalid  = "missing required arguments"
 	ErrImportDate  model.Invalid  = "an imported visit needs the date it happened"
 	ErrIdTaken     model.Conflict = "visit id already used by another patient"
+	// ErrAttachmentIdTaken: un adjunto importado no cambia de ficha; importar de nuevo el mismo id con otra ficha es
+	// un error del importador, nunca una corrección.
+	ErrAttachmentIdTaken model.Conflict = "attachment id already used by another visit"
 )
 
 var EncounterSupplyModel = model.Definition{
