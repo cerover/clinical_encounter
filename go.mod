@@ -3,7 +3,7 @@ module github.com/veltylabs/clinical_encounter
 go 1.27.4
 
 require (
-	webtyp.com/components v0.8.107
+	webtyp.com/components v0.8.108
 	webtyp.com/crud v0.0.56
 	webtyp.com/dbsync v0.3.127
 	webtyp.com/ddl v0.0.68
@@ -31,7 +31,7 @@ require (
 )
 
 require (
-	github.com/veltylabs/clinical_encounter/stories v0.2.117 // indirect
+	github.com/veltylabs/clinical_encounter/stories v0.2.118 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/backoff v0.2.5 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
