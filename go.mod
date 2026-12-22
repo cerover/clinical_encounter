@@ -21,7 +21,7 @@ require (
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.28
 	webtyp.com/orm v0.12.79
-	webtyp.com/pdf v0.1.63
+	webtyp.com/pdf v0.1.64
 	webtyp.com/router v0.5.29
 	webtyp.com/storage v0.2.16
 	webtyp.com/svg v0.3.56
@@ -31,7 +31,7 @@ require (
 )
 
 require (
-	github.com/veltylabs/clinical_encounter/stories v0.2.114 // indirect
+	github.com/veltylabs/clinical_encounter/stories v0.2.115 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/backoff v0.2.5 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
@@ -50,13 +50,13 @@ require (
 	webtyp.com/gamepad v0.0.5 // indirect
 	webtyp.com/icons v0.0.64 // indirect
 	webtyp.com/idempotency v0.1.41 // indirect
-	webtyp.com/image v0.1.37 // indirect
+	webtyp.com/image v0.1.38 // indirect
 	webtyp.com/js v0.1.14 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.29 // indirect
 	webtyp.com/media v0.0.58 // indirect
 	webtyp.com/outbox v0.1.80 // indirect
-	webtyp.com/preferences v0.0.35 // indirect
+	webtyp.com/preferences v0.0.36 // indirect
 	webtyp.com/print v0.0.6 // indirect
 	webtyp.com/rpc v0.2.64 // indirect
 	webtyp.com/securityevent v0.0.13 // indirect

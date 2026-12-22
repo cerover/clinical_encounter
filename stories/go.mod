@@ -5,7 +5,7 @@ go 1.27.4
 replace github.com/veltylabs/clinical_encounter => ..
 
 require (
-	github.com/veltylabs/clinical_encounter v0.2.115
+	github.com/veltylabs/clinical_encounter v0.2.116
 	webtyp.com/apptest v0.0.19
 	webtyp.com/components v0.8.106
 	webtyp.com/lang v0.1.25
