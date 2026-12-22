@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	webtyp.com/components v0.8.106
 	webtyp.com/crud v0.0.56
-	webtyp.com/dbsync v0.3.126
+	webtyp.com/dbsync v0.3.127
 	webtyp.com/ddl v0.0.68
 	webtyp.com/document v0.0.7
 	webtyp.com/dom v0.13.48
@@ -31,7 +31,7 @@ require (
 )
 
 require (
-	github.com/veltylabs/clinical_encounter/stories v0.2.115 // indirect
+	github.com/veltylabs/clinical_encounter/stories v0.2.116 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/backoff v0.2.5 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
