@@ -12,7 +12,7 @@ import (
 )
 
 // textReport es la miniatura que abre el informe en el visor (layout/crudview).
-var textReport = lang.Translate("Report").String()
+var textReport = func() string { return lang.Translate("Report").String() }
 
 // FormChosenByTheBookedService: el mismo paciente va con el mismo gastroenterólogo a Panendoscopía y a consulta. Elegir
 // la reserva de Panendoscopía abre el informe (con el examen normal ya escrito) en lugar de motivo, diagnóstico y
@@ -48,7 +48,7 @@ var FormChosenByTheBookedService = apptest.Story[Given]{
 		// «Informe» lo arma en el visor de la ficha.
 		viewer := doc.Find(mediaviewer.NameMediaViewer.Root())
 		viewer.ExpectGone()
-		doc.Find(crudview.NameCrudView.Class("child-camera")).WithText(textReport).Click()
+		doc.Find(crudview.NameCrudView.Class("child-camera")).WithText(textReport()).Click()
 		viewer.ExpectVisible()
 
 		// Consulta con el mismo doctor: la ficha básica; la de panendoscopía sigue en la lista.

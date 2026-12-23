@@ -37,7 +37,7 @@ var OfflineCutAndServerRestartStillConverge = apptest.Story[Given]{
 		doc.LoseNetwork()
 		doc.FillField(clinicalencounter.MedicalHistory_.Diagnostic, "Gastritis")
 		doc.ChooseFiles(clinicalencounter.Attachment_.File, apptest.File{Name: "receta.pdf", Content: sampleReport})
-		doc.ExpectPageText(textSavedHere) // platformd: «Saved on this device»
+		doc.ExpectPageText(textSavedHere()) // platformd: «Saved on this device»
 		// El adjunto queda en la ficha de este equipo aunque no haya red: se ve como su miniatura («PDF»).
 		pdfTile := thumbstrip.NameThumbStrip.Class(thumbstrip.PartTile)
 		doc.Find(pdfTile).WithText("PDF").ExpectCount(1)
@@ -45,11 +45,11 @@ var OfflineCutAndServerRestartStillConverge = apptest.Story[Given]{
 		// El servidor se reinicia (una actualización) mientras la doctora sigue sin red: ella no lo nota.
 		app.RestartServer()
 		doc.FillField(clinicalencounter.MedicalHistory_.Prescription, "Omeprazol 20mg, 1 cápsula cada 12 horas por 14 días")
-		doc.ExpectPageText(textSavedHere)
+		doc.ExpectPageText(textSavedHere())
 
 		// Vuelve la red: converge solo, sin que la doctora haga nada.
 		doc.RegainNetwork()
-		doc.ExpectPageText(textAllSynced)                // platformd: «All synced»
+		doc.ExpectPageText(textAllSynced())                // platformd: «All synced»
 		doc.Find(pdfTile).WithText("PDF").ExpectCount(1) // el adjunto sigue en la ficha después de converger
 
 		// Desde otro navegador, que nunca tuvo la copia cifrada local, se lee tal cual: el servidor siempre puede

@@ -38,7 +38,7 @@ var AttachmentsShowAsTilesAndCrossRemoves = apptest.Story[Given]{
 		// Ficha nueva (abierta al elegir la reserva): los adjuntos esperan a que la ficha se guarde.
 		// Elegir la reserva abre su ficha nueva (D30): sin pulsar «+»; el botón ya ofrece deshacer.
 		doc.FindButton(crudToggle).ExpectState(widget.Open)
-		doc.ExpectPageText(textSaveRecordFirst)
+		doc.ExpectPageText(textSaveRecordFirst())
 
 		// Al escribir el motivo la ficha se guarda; desde ahí cada archivo elegido es un adjunto, y varios se eligen
 		// juntos: cada uno sube por su cuenta y queda como su miniatura.

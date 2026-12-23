@@ -32,16 +32,16 @@ var AgendaShowsTodayWithStatusAndBlocksPending = apptest.Story[Given]{
 		confirmed := selectsearch.Only(doc).Option("Camila Soto")
 		confirmed.ExpectVisible()
 		doc.ExpectPageText("11222333-9")
-		doc.ExpectPageText("09:00 · " + textConfirmed)
+		doc.ExpectPageText("09:00 · " + textConfirmed())
 
 		pending := selectsearch.Only(doc).Option("Pedro Lagos")
 		pending.ExpectVisible()
 		doc.ExpectPageText("22222222-2")
-		doc.ExpectPageText("09:30 · " + textPending)
+		doc.ExpectPageText("09:30 · " + textPending())
 
 		// La pendiente está deshabilitada (no se elige) y dice por qué; la confirmada sí se elige.
 		pending.ExpectState(widget.Disabled)
-		doc.ExpectPageText("09:30 · " + textPending + " · " + textConfirmAtReception)
+		doc.ExpectPageText("09:30 · " + textPending() + " · " + textConfirmAtReception())
 		confirmed.Click()
 		doc.ExpectPageText("Camila Soto")
 	},

@@ -30,7 +30,7 @@ var PatientWithoutRecordsSaysHowToStart = apptest.Story[Given]{
 		selectsearch.Only(doc).Choose("Camila Soto")
 
 		// Camila aún no tiene fichas: la lista dice qué hacer, no un «0 / 0» mudo.
-		doc.ExpectPageText(textNoRecords)
+		doc.ExpectPageText(textNoRecords())
 
 		// Elegir la reserva abre su ficha nueva (D30): sin pulsar «+»; el botón ya ofrece deshacer.
 		doc.FindButton(crudToggle).ExpectState(widget.Open)

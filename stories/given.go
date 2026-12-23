@@ -18,13 +18,13 @@ import (
 const crudToggle = "cv-crudtoggle"
 
 var (
-	textConfirmed          = lang.Translate("Confirmed").String()
-	textPending            = lang.Translate("Pending").String()
-	textConfirmAtReception = lang.Translate("confirm it at reception to attend").String()
-	textNoRecords          = lang.Translate("Choose a patient from today's agenda; if they have no records yet, press + to create the first one").String()
-	textSaveRecordFirst    = lang.Translate("Save the record first").String()
-	textSavedHere          = lang.Translate("Saved on this device").String()
-	textAllSynced          = lang.Translate("All synced").String()
+	textConfirmed          = func() string { return lang.Translate("Confirmed").String() }
+	textPending            = func() string { return lang.Translate("Pending").String() }
+	textConfirmAtReception = func() string { return lang.Translate("confirm it at reception to attend").String() }
+	textNoRecords          = func() string { return lang.Translate("Choose a patient from today's agenda; if they have no records yet, press + to create the first one").String() }
+	textSaveRecordFirst    = func() string { return lang.Translate("Save the record first").String() }
+	textSavedHere          = func() string { return lang.Translate("Saved on this device").String() }
+	textAllSynced          = func() string { return lang.Translate("All synced").String() }
 )
 
 // samplePhoto es una foto PNG mínima (1×1) y sampleReport un PDF mínimo: lo que el doctor elige en «Adjuntos».
