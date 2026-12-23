@@ -3,9 +3,10 @@
 package stories
 
 import (
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/components/drive/selectsearch"
 	"webtyp.com/components/thumbstrip"
 )
 
@@ -27,7 +28,7 @@ var OfflineCutAndServerRestartStillConverge = apptest.Story[Given]{
 		doc := app.NewSession()
 		g.SignIn(doc, "12345678-5", "Dra. Ana Rojas")
 		doc.OpenScreen(encounterui.ID)
-		doc.Find(clsSsOption).WithText("Pedro Pérez").Click()
+		selectsearch.Only(doc).Choose("Pedro Pérez")
 
 		// Ficha nueva, en línea: el motivo la crea y guarda (igual que H-ENCOUNTER-08).
 		doc.FillField(clinicalencounter.MedicalHistory_.Reason, "Dolor abdominal")
@@ -57,7 +58,7 @@ var OfflineCutAndServerRestartStillConverge = apptest.Story[Given]{
 		other := app.NewSession()
 		g.SignIn(other, "12345678-5", "Dra. Ana Rojas")
 		other.OpenScreen(encounterui.ID)
-		other.Find(clsSsOption).WithText("Pedro Pérez").Click()
+		selectsearch.Only(other).Choose("Pedro Pérez")
 		other.FindField(clinicalencounter.MedicalHistory_.Diagnostic).ExpectValue("Gastritis")
 		other.FindField(clinicalencounter.MedicalHistory_.Prescription).ExpectValue("Omeprazol 20mg, 1 cápsula cada 12 horas por 14 días")
 		// El adjunto elegido sin red también llegó: el otro navegador lo ve como su miniatura («PDF»).

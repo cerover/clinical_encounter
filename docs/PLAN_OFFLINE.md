@@ -20,7 +20,7 @@ la adenda se agregue desde la ficha, pero este plan no lo necesita para pasar. R
 **`go.mod`:** `clinical_encounter` importa `webtyp.com/dbsync`: recibe `replace webtyp.com/dbsync =>
 ../../../webtyp/dbsync` y una línea `replace` por cada repo `webtyp` que `webtyp/dbsync/go.mod` reemplaza (misma ruta
 con `../../../webtyp/<repo>`), igual que hizo F4·5 en `appointment_booking`. `mjosefa-cms` ya tiene los suyos; suma
-`replace github.com/veltylabs/clinical_encounter => ../modules/clinical_encounter` si no está. Después `go mod tidy`.
+`replace github.com/cerover/clinical_encounter => ../modules/clinical_encounter` si no está. Después `go mod tidy`.
 
 ## Por qué
 
@@ -383,7 +383,7 @@ import (
 	"strings"
 	"testing"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 	"webtyp.com/crud"
 	"webtyp.com/model"
 )
@@ -465,7 +465,7 @@ package tests
 import (
 	"testing"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 	"webtyp.com/crud"
 	"webtyp.com/dbsync"
 	"webtyp.com/model"
@@ -580,7 +580,7 @@ func (v encounterVisits) VisitsOf(patientIDs []string) ([]string, error) {
 			Tables: clinicalencounter.SyncTables, Daily: clinicalencounter.SyncDaily, LocalScreens: true},
 ```
 
-`config/offline.go`: import `clinicalencounter "github.com/veltylabs/clinical_encounter"`; en el bloque de
+`config/offline.go`: import `clinicalencounter "github.com/cerover/clinical_encounter"`; en el bloque de
 errores `errOfflineBookingType = "screens: the booking module on the device is not appointment_booking"`; y:
 
 ```go

@@ -4,8 +4,8 @@ import (
 	"testing"
 	"webtyp.com/time"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	ceseed "github.com/veltylabs/clinical_encounter/seed"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	ceseed "github.com/cerover/clinical_encounter/seed"
 	"webtyp.com/crud"
 	"webtyp.com/events/inprocess"
 	"webtyp.com/model"

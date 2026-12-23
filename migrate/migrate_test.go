@@ -5,7 +5,7 @@ import (
 	"webtyp.com/storage"
 	"webtyp.com/storage/mem"
 
-	"github.com/veltylabs/clinical_encounter/migrate"
+	"github.com/cerover/clinical_encounter/migrate"
 	"webtyp.com/ddl"
 	"webtyp.com/model"
 )

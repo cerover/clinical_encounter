@@ -1,9 +1,10 @@
 package stories
 
 import (
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/components/drive/selectsearch"
 	"webtyp.com/components/mediaviewer"
 	"webtyp.com/components/targetdate"
 	"webtyp.com/lang"
@@ -38,7 +39,7 @@ var FormChosenByTheBookedService = apptest.Story[Given]{
 
 		// Panendoscopía: elegir la reserva abre el informe en lugar de los campos de la consulta, ya con el examen
 		// normal, y nada se guarda hasta que el doctor cambia algo (D30).
-		doc.Find(clsSsOption).WithText("09:00").Click()
+		selectsearch.Only(doc).Choose("09:00")
 		doc.FindField(clinicalencounter.EndoscopyReport_.Indication).ExpectValue("Panendoscopía")
 		doc.FindField(clinicalencounter.EndoscopyReport_.Pylorus).ExpectValue("Céntrico y permeable.")
 		doc.FindField(clinicalencounter.MedicalHistory_.Reason).ExpectGone()
@@ -51,8 +52,7 @@ var FormChosenByTheBookedService = apptest.Story[Given]{
 		viewer.ExpectVisible()
 
 		// Consulta con el mismo doctor: la ficha básica; la de panendoscopía sigue en la lista.
-		doc.Find(clsSsHeader).Click()
-		doc.Find(clsSsOption).WithText("10:00").Click()
+		selectsearch.Only(doc).Choose("10:00")
 		doc.Find(targetdate.NameTargetDate.Class(targetdate.PartRow)).WithText("Panendoscopía").ExpectVisible()
 		doc.FindField(clinicalencounter.MedicalHistory_.Reason).ExpectVisible()
 		doc.FindField(clinicalencounter.EndoscopyReport_.Indication).ExpectGone()

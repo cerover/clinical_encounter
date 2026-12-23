@@ -6,7 +6,7 @@ import (
 	"webtyp.com/storage/mem"
 	"webtyp.com/time"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 )
 
 func TestImportVisitKeepsDates(t *testing.T) {

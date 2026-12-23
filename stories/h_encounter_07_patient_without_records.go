@@ -3,9 +3,10 @@
 package stories
 
 import (
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/components/drive/selectsearch"
 	"webtyp.com/components/targetdate"
 	"webtyp.com/widget"
 )
@@ -26,7 +27,7 @@ var PatientWithoutRecordsSaysHowToStart = apptest.Story[Given]{
 		doc := app.NewSession()
 		g.SignIn(doc, "12345678-5", "Dra. Ana Rojas")
 		doc.OpenScreen(encounterui.ID)
-		doc.Find(clsSsOption).WithText("Camila Soto").Click()
+		selectsearch.Only(doc).Choose("Camila Soto")
 
 		// Camila aún no tiene fichas: la lista dice qué hacer, no un «0 / 0» mudo.
 		doc.ExpectPageText(textNoRecords)

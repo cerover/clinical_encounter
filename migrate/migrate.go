@@ -3,7 +3,7 @@ package migrate
 import (
 	"webtyp.com/ddl"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 )
 
 // Migrate reconcilia el esquema de la base de datos de clinical_encounter:
@@ -13,7 +13,7 @@ import (
 // paquete en lugar de un archivo nuevo en el paquete raíz: nada en un
 // árbol de construcción WASM de una aplicación consumidora (su view.go, el cual importa el paquete raíz
 // de clinical_encounter para clinicalencounter.NewView) importa
-// "github.com/veltylabs/clinical_encounter/migrate" jamás — por lo que webtyp.com/ddl
+// "github.com/cerover/clinical_encounter/migrate" jamás — por lo que webtyp.com/ddl
 // nunca entra en ese árbol de construcción, independiente de los build tags del
 // lado del consumidor.
 //

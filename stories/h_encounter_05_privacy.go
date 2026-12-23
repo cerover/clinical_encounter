@@ -5,7 +5,9 @@ package stories
 import (
 	"net/http"
 
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	"webtyp.com/components/drive/selectsearch"
+
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
 )
 
@@ -23,7 +25,7 @@ var PrivacyBlocksPatientNotInAgenda = apptest.Story[Given]{
 		doc := app.NewSession()
 		g.SignIn(doc, "12345678-5", "Dra. Ana Rojas")
 		doc.OpenScreen(encounterui.ID)
-		doc.Find(clsSsOption).WithText("Paciente Ajeno").ExpectGone()
+		selectsearch.Only(doc).ExpectNoOption("Paciente Ajeno")
 
 		// Aunque pida directamente las fichas de un paciente ajeno al servidor, el servidor lo rechaza.
 		status := doc.StatusOf(g.MedicalHistoryEndpoint + "?filter.patient_id=paciente-ajeno")

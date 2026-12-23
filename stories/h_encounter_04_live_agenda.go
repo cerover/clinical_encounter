@@ -3,8 +3,9 @@
 package stories
 
 import (
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/components/drive/selectsearch"
 )
 
 // LiveAgendaUpdatesWithoutReload: la recepción confirma una reserva y la agenda del doctor la muestra sin recargar.
@@ -26,6 +27,6 @@ var LiveAgendaUpdatesWithoutReload = apptest.Story[Given]{
 		g.BookSlot(admin, "Medicina general", "Consulta médica", "Dra. Ana Rojas", today, "09:00", "11222333-9", "Camila Soto", true)
 
 		// Sesión 2: sin recargar ni cambiar de pantalla, aparece Camila Soto en la agenda.
-		doc.Find(clsSsOption).WithText("Camila Soto").ExpectVisible()
+		selectsearch.Only(doc).ExpectOption("Camila Soto")
 	},
 }

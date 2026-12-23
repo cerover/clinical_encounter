@@ -102,7 +102,7 @@ In `module.go`:
 ## Stage 2 — `model.go` + `ormc`, `agenda.go`, and `ops.go`
 
 In `model.go`:
-- Delete imports of `github.com/veltylabs/appointment_booking`, `github.com/veltylabs/patient_directory`, `github.com/veltylabs/service_catalog`, and `github.com/veltylabs/staff_manager`.
+- Delete imports of `github.com/cerover/appointment_booking`, `github.com/veltylabs/patient_directory`, `github.com/cerover/service_catalog`, and `github.com/cerover/staff_manager`.
 - In `MedicalHistoryModel` (lines 18–21) and `CreateVisitArgsModel` (lines 50–51, 57–58), remove `Ref: &...` and `DB: &model.FieldDB{RefColumn: "id"}` from `patient_id`, `doctor_id`, `reservation_id`, and `service_id`:
   ```go
   {Name: "patient_id", Type: input.Text(), NotNull: true},
@@ -171,13 +171,13 @@ In `ops.go`:
 ## Stage 3 — `ui/browser.go`, `seed/seed.go`, `module/`, and `web/browser/main.go`
 
 In `ui/browser.go`:
-- Delete imports of `github.com/veltylabs/appointment_booking`, `github.com/veltylabs/patient_directory`, `github.com/veltylabs/staff_manager`, and replace `tintime "webtyp.com/time"` with `"webtyp.com/time"`.
+- Delete imports of `github.com/cerover/appointment_booking`, `github.com/veltylabs/patient_directory`, `github.com/cerover/staff_manager`, and replace `tintime "webtyp.com/time"` with `"webtyp.com/time"`.
 - Replace `todayRange`, `doctorIdentity`, `loadDoctorIdentity`, and `loadTodayAgenda` with a single helper that calls `clinicalencounter.ModelName + "." + clinicalencounter.OpMyAgenda` passing `&clinicalencounter.MyAgendaArgs{TenantId: tenantID, UserId: userID, Date: zone.Date(time.NowUnix())}` into `var myAgenda clinicalencounter.MyAgendaResult`.
 - If `myAgenda.StaffId != ""`, iterate over `myAgenda.Entries`: for each entry `e`, call `clinicalencounter.ModelName + "." + clinicalencounter.OpListVisitsByPatient` with `&clinicalencounter.ListVisitsArgs{TenantId: tenantID, PatientId: e.PatientId}` to build `items []model.Item`, and append `agendaPatient{ID: e.PatientId, Label: e.PatientName, Sublabel: e.PatientDocument, Description: e.TimeLabel, ReservationID: e.ReservationId, ServiceID: e.ServiceId, History: items}`.
 - Use `myAgenda.StaffId`, `myAgenda.DoctorName`, and `myAgenda.DoctorSpecialty` in `cfg.NewRecord`.
 
 In `seed/seed.go`:
-- Delete imports of `github.com/veltylabs/patient_directory/seed` and `github.com/veltylabs/staff_manager/seed`.
+- Delete imports of `github.com/veltylabs/patient_directory/seed` and `github.com/cerover/staff_manager/seed`.
 - Replace `Upstream` with plain types owned by `seed`:
   ```go
   type PatientSeed struct {
@@ -229,7 +229,7 @@ Replace `web/browser.go` with `web/browser/main.go` (delete `web/browser.go`; no
 ## Delivery check
 
 1. `gotest` passes.
-2. `grep -rn "github.com/veltylabs/" --include="*.go" go.mod . | grep -v "github.com/veltylabs/clinical_encounter"` → empty.
+2. `grep -rn "github.com/veltylabs/" --include="*.go" go.mod . | grep -v "github.com/cerover/clinical_encounter"` → empty.
 3. `grep -rn "tinytime\|tintime" --include="*.go" .` → empty.
 
 Commit after every stage. Never edit `model_orm.go` by hand.

@@ -3,9 +3,10 @@
 package stories
 
 import (
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/components/drive/selectsearch"
 	"webtyp.com/widget"
 )
 
@@ -27,7 +28,7 @@ var AgendaOpensOnEntryAndListsEncounters = apptest.Story[Given]{
 		g.SignIn(doc, "12345678-5", "Dra. Ana Rojas")
 		doc.OpenScreen(encounterui.ID)
 		// La agenda abre sola al entrar: Camila Soto es visible sin pulsar el selector.
-		doc.Find(clsSsOption).WithText("Camila Soto").Click()
+		selectsearch.Only(doc).Choose("Camila Soto")
 		// Elegir la reserva abre su ficha nueva (D30): sin pulsar «+»; el botón ya ofrece deshacer.
 		doc.FindButton(crudToggle).ExpectState(widget.Open)
 		doc.FillField(clinicalencounter.MedicalHistory_.Reason, "Control anual")
@@ -37,7 +38,7 @@ var AgendaOpensOnEntryAndListsEncounters = apptest.Story[Given]{
 		doc2 := app.NewSession()
 		g.SignIn(doc2, "12345678-5", "Dra. Ana Rojas")
 		doc2.OpenScreen(encounterui.ID)
-		doc2.Find(clsSsOption).WithText("Camila Soto").Click()
+		selectsearch.Only(doc2).Choose("Camila Soto")
 		doc2.ExpectPageText("Control anual")
 	},
 }

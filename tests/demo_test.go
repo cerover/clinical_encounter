@@ -5,7 +5,7 @@ package tests
 import (
 	"testing"
 
-	ceseed "github.com/veltylabs/clinical_encounter/seed"
+	ceseed "github.com/cerover/clinical_encounter/seed"
 	"webtyp.com/layout/app/demotest"
 )
 

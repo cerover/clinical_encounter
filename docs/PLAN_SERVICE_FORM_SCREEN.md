@@ -199,7 +199,7 @@ func UseFormForServiceOnScreen(admin *apptest.Session, service, formKind string)
 	admin.FindButton(crudToggle).Click()
 }
 ```
-   (imports: `"webtyp.com/components/targetlist"`, `"webtyp.com/widget"` y `encounterui "github.com/veltylabs/clinical_encounter/ui"` si faltan).
+   (imports: `"webtyp.com/components/targetlist"`, `"webtyp.com/widget"` y `encounterui "github.com/cerover/clinical_encounter/ui"` si faltan).
 2. `stories/h_encounter_09_form_by_service.go`: borra su línea `//go:build !wasm` y la línea en blanco que la sigue
    (**project-layout** «Sides»). Las demás historias del módulo con esa etiqueta no se tocan en este plan.
 

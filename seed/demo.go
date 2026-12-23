@@ -3,9 +3,9 @@ package seed
 import (
 	_ "embed"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	"github.com/veltylabs/clinical_encounter/migrate"
-	"github.com/veltylabs/clinical_encounter/ui"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	"github.com/cerover/clinical_encounter/migrate"
+	"github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/crud"
 	"webtyp.com/ddl"
 	"webtyp.com/document"

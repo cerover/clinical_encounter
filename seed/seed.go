@@ -1,7 +1,7 @@
 package seed
 
 import (
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 	"webtyp.com/fmt"
 	"webtyp.com/time"
 )

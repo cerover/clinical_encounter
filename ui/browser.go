@@ -1,7 +1,7 @@
 package ui
 
 import (
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 	"webtyp.com/components/selectsearch"
 	"webtyp.com/components/targetdate"
 	"webtyp.com/crud"

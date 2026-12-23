@@ -11,7 +11,7 @@ Este documento detalla qué dependencias importa este módulo y qué módulos ex
 ```mermaid
 flowchart TD
     %% Dependencias Importadas
-    clinicalEncounter[github.com/veltylabs/clinical_encounter] --> webtypAppkit[webtyp.com/appkit]
+    clinicalEncounter[github.com/cerover/clinical_encounter] --> webtypAppkit[webtyp.com/appkit]
     clinicalEncounter --> webtypComponents[webtyp.com/components]
     clinicalEncounter --> webtypCrud[webtyp.com/crud]
     clinicalEncounter --> webtypDdl[webtyp.com/ddl]

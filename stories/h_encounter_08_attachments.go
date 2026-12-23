@@ -3,9 +3,10 @@
 package stories
 
 import (
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/components/drive/selectsearch"
 	"webtyp.com/components/mediaviewer"
 	"webtyp.com/components/photocapture"
 	"webtyp.com/components/targetdate"
@@ -32,7 +33,7 @@ var AttachmentsShowAsTilesAndCrossRemoves = apptest.Story[Given]{
 		doc := app.NewSession()
 		g.SignIn(doc, "12345678-5", "Dra. Ana Rojas")
 		doc.OpenScreen(encounterui.ID)
-		doc.Find(clsSsOption).WithText("Camila Soto").Click()
+		selectsearch.Only(doc).Choose("Camila Soto")
 
 		// Ficha nueva (abierta al elegir la reserva): los adjuntos esperan a que la ficha se guarde.
 		// Elegir la reserva abre su ficha nueva (D30): sin pulsar «+»; el botón ya ofrece deshacer.

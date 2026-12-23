@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 )
 
 func TestSentinelErrorTexts(t *testing.T) {

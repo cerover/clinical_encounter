@@ -7,11 +7,10 @@ package stories
 import (
 	"time"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	clinicalencounter "github.com/cerover/clinical_encounter"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
-	"webtyp.com/components/selectsearch"
-	"webtyp.com/components/targetlist"
+	"webtyp.com/components/drive/targetlist"
 	"webtyp.com/lang"
 	"webtyp.com/widget"
 )
@@ -94,13 +93,6 @@ func setUpDoctorWithTodaySchedule(admin *apptest.Session, g Given) (todayDate st
 	return todayDate
 }
 
-var clsSsOption = selectsearch.ClsSsOption
-
-// clsSsHeader abre de nuevo la lista de reservas: elegir una la cierra.
-var clsSsHeader = selectsearch.ClsSsHeader
-
-var clsTargetRow = targetlist.NameTargetList.Class(targetlist.PartRow)
-
 // UseFormForServiceOnScreen: la administradora abre «Formulario por servicio», agrega una fila con el formulario y el
 // servicio (por su nombre) y espera verla en la lista. La app lo pasa como Given.UseFormForService.
 func UseFormForServiceOnScreen(admin *apptest.Session, service, formKind string) {
@@ -109,6 +101,6 @@ func UseFormForServiceOnScreen(admin *apptest.Session, service, formKind string)
 	admin.FindButton(crudToggle).ExpectState(widget.Open)
 	admin.ChooseOptionWithText(clinicalencounter.ServiceForm_.FormKind, encounterui.FormLabel(formKind))
 	admin.ChooseOptionWithText(clinicalencounter.ServiceForm_.ServiceId, service)
-	admin.Find(clsTargetRow).WithText(service).ExpectVisible()
+	targetlist.Drive(admin).ExpectRow(service)
 	admin.FindButton(crudToggle).Click()
 }

@@ -3,8 +3,9 @@
 package stories
 
 import (
-	encounterui "github.com/veltylabs/clinical_encounter/ui"
+	encounterui "github.com/cerover/clinical_encounter/ui"
 	"webtyp.com/apptest"
+	"webtyp.com/components/drive/selectsearch"
 	"webtyp.com/widget"
 )
 
@@ -28,12 +29,12 @@ var AgendaShowsTodayWithStatusAndBlocksPending = apptest.Story[Given]{
 		doc.OpenScreen(encounterui.ID)
 
 		// Ambas reservas de hoy aparecen con RUT, hora y estado.
-		confirmed := doc.Find(clsSsOption).WithText("Camila Soto")
+		confirmed := selectsearch.Only(doc).Option("Camila Soto")
 		confirmed.ExpectVisible()
 		doc.ExpectPageText("11222333-9")
 		doc.ExpectPageText("09:00 · " + textConfirmed)
 
-		pending := doc.Find(clsSsOption).WithText("Pedro Lagos")
+		pending := selectsearch.Only(doc).Option("Pedro Lagos")
 		pending.ExpectVisible()
 		doc.ExpectPageText("22222222-2")
 		doc.ExpectPageText("09:30 · " + textPending)

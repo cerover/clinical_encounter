@@ -6,7 +6,7 @@ import (
 	"webtyp.com/orm"
 	"webtyp.com/storage/mem"
 
-	clinicalencounter "github.com/veltylabs/clinical_encounter"
+	clinicalencounter "github.com/cerover/clinical_encounter"
 )
 
 func TestNew_ConfigValidation(t *testing.T) {
