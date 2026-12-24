@@ -5,12 +5,12 @@ go 1.27.4
 replace github.com/cerover/clinical_encounter => ..
 
 require (
-	github.com/cerover/clinical_encounter v0.2.123
+	github.com/cerover/clinical_encounter v0.2.124
 	webtyp.com/apptest v0.0.30
 	webtyp.com/components v0.8.109
 	webtyp.com/components/drive v0.8.109
-	webtyp.com/lang v0.1.28
-	webtyp.com/layout v0.3.207
+	webtyp.com/lang v0.1.29
+	webtyp.com/layout v0.3.208
 	webtyp.com/widget v0.6.61
 )
 
@@ -29,14 +29,14 @@ require (
 	webtyp.com/base64 v0.0.7 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
-	webtyp.com/changelog v0.2.82 // indirect
-	webtyp.com/color v0.1.23 // indirect
+	webtyp.com/changelog v0.2.83 // indirect
+	webtyp.com/color v0.1.24 // indirect
 	webtyp.com/context v0.0.25 // indirect
-	webtyp.com/country v0.0.8 // indirect
-	webtyp.com/crud v0.0.61 // indirect
+	webtyp.com/country v0.0.9 // indirect
+	webtyp.com/crud v0.0.62 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
-	webtyp.com/css v0.4.47 // indirect
-	webtyp.com/dbsync v0.3.132 // indirect
+	webtyp.com/css v0.4.48 // indirect
+	webtyp.com/dbsync v0.3.133 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/ddl v0.0.69 // indirect
 	webtyp.com/definitioncheck v0.0.20 // indirect
@@ -59,7 +59,7 @@ require (
 	webtyp.com/goesm v0.1.4 // indirect
 	webtyp.com/html v0.0.42 // indirect
 	webtyp.com/icons v0.0.68 // indirect
-	webtyp.com/idempotency v0.1.47 // indirect
+	webtyp.com/idempotency v0.1.48 // indirect
 	webtyp.com/image v0.1.40 // indirect
 	webtyp.com/input v0.2.21 // indirect
 	webtyp.com/js v0.1.15 // indirect
@@ -73,14 +73,14 @@ require (
 	webtyp.com/modfind v0.0.12 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/notify v0.2.28 // indirect
-	webtyp.com/orm v0.12.84 // indirect
-	webtyp.com/outbox v0.1.86 // indirect
+	webtyp.com/orm v0.12.85 // indirect
+	webtyp.com/outbox v0.1.87 // indirect
 	webtyp.com/postgres v0.4.61 // indirect
-	webtyp.com/preferences v0.0.41 // indirect
+	webtyp.com/preferences v0.0.42 // indirect
 	webtyp.com/print v0.0.7 // indirect
 	webtyp.com/pwa v0.2.72 // indirect
 	webtyp.com/router v0.5.31 // indirect
-	webtyp.com/rpc v0.2.70 // indirect
+	webtyp.com/rpc v0.2.71 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/securityevent v0.0.15 // indirect
 	webtyp.com/sitec v0.2.159 // indirect
@@ -89,5 +89,5 @@ require (
 	webtyp.com/time v0.6.10 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/unixid v0.3.9 // indirect
-	webtyp.com/view v0.6.141 // indirect
+	webtyp.com/view v0.6.142 // indirect
 )
