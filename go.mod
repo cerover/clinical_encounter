@@ -16,7 +16,7 @@ require (
 	webtyp.com/html v0.0.42
 	webtyp.com/input v0.2.21
 	webtyp.com/lang v0.1.29
-	webtyp.com/layout v0.3.208
+	webtyp.com/layout v0.3.209
 	webtyp.com/model v0.2.38
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.28

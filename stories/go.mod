@@ -5,12 +5,12 @@ go 1.27.4
 replace github.com/cerover/clinical_encounter => ..
 
 require (
-	github.com/cerover/clinical_encounter v0.2.124
+	github.com/cerover/clinical_encounter v0.2.125
 	webtyp.com/apptest v0.0.30
 	webtyp.com/components v0.8.109
 	webtyp.com/components/drive v0.8.109
 	webtyp.com/lang v0.1.29
-	webtyp.com/layout v0.3.208
+	webtyp.com/layout v0.3.209
 	webtyp.com/widget v0.6.61
 )
 

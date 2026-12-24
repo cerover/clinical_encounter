@@ -99,7 +99,14 @@ func (a *doctorAgenda) loadAgenda() {
 	var rows clinicalencounter.MyAgendaResultList
 	a.caller.Call(router.Operation{Module: clinicalencounter.ModelName, Entity: clinicalencounter.MyAgendaResultModel.Name, Action: model.Read},
 		&crud.ReadArgs{Filter: &clinicalencounter.MyAgendaResult{Date: date}}, &rows, func(err error) {
-			if err != nil || len(rows) == 0 || rows[0] == nil {
+			if err != nil {
+				// La agenda que no se pudo leer lo dice; nunca un «0 / 0» en silencio.
+				if a.list != nil {
+					a.list.NotifyError(crudview.ActionLoad, err)
+				}
+				return
+			}
+			if len(rows) == 0 || rows[0] == nil {
 				return
 			}
 			a.agenda = *rows[0]
