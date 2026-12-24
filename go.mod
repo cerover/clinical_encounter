@@ -12,7 +12,7 @@ require (
 	webtyp.com/events v0.1.24
 	webtyp.com/files v0.0.4
 	webtyp.com/fmt v1.0.6
-	webtyp.com/form v0.4.106
+	webtyp.com/form v0.4.107
 	webtyp.com/html v0.0.42
 	webtyp.com/input v0.2.24
 	webtyp.com/lang v0.1.30
@@ -41,7 +41,7 @@ require (
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
 	webtyp.com/definitioncheck v0.0.21 // indirect
-	webtyp.com/erd v0.0.98 // indirect
+	webtyp.com/erd v0.0.99 // indirect
 	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/fetch v0.1.36 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
