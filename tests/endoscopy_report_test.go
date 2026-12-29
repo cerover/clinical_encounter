@@ -303,3 +303,15 @@ func TestServiceFormOneRowPerService(t *testing.T) {
 		t.Fatal("want error creating a second row for the same service, got nil")
 	}
 }
+
+// Una ficha de consulta no muestra el informe de panendoscopía: crearlo ahí lo guardaría sin que nadie lo vea.
+func TestEndoscopyReport_ConsultationRefusesIt(t *testing.T) {
+	m := clinicWithPanendoscopy(t)
+	openVisit(t, m, "v1", "svc-consulta", "Control")
+	if _, err := startReport(m, "v1"); err == nil {
+		t.Fatal("el informe se guardó bajo una consulta: quedaría invisible")
+	}
+	if r, err := m.ReportOf("v1"); err != nil || r != nil {
+		t.Errorf("ReportOf = %v, %v; want nada guardado", r, err)
+	}
+}

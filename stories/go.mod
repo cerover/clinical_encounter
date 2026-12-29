@@ -5,7 +5,7 @@ go 1.27.4
 replace github.com/cerover/clinical_encounter => ..
 
 require (
-	github.com/cerover/clinical_encounter v0.2.132
+	github.com/cerover/clinical_encounter v0.2.133
 	webtyp.com/apptest v0.0.30
 	webtyp.com/components v0.9.0
 	webtyp.com/components/drive v0.8.109

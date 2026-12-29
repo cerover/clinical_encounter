@@ -16,6 +16,9 @@ func (p *EndoscopyReport) Create(a crud.CurrentUser, tx crud.Tx, m *Module) (cru
 	if err != nil {
 		return crud.RuleAnswer{}, err
 	}
+	if visit.FormKind != FormPanendoscopy { // en otra ficha el informe se guardaría sin que nadie pudiera verlo
+		return crud.RuleAnswer{}, ErrNotPanendoscopy
+	}
 	p.StartFrom(visit)
 	p.UpdatedAt = time.NowNano()
 	return crud.ApplyAndPublish(), nil

@@ -75,3 +75,4 @@
 | [TestServiceFormKeepsServiceName](../tests/endoscopy_report_test.go) | crear `service_form` guarda el nombre del servicio desde `ServiceCard` |
 | [TestServiceFormOneRowPerService](../tests/endoscopy_report_test.go) | crear una segunda fila de `service_form` para el mismo servicio devuelve error |
 | [TestVisitKeepsWhatADoctorWrites](../tests/clinical_text_test.go) | se guardan «120/80», «(+)», «95%», «ok» y un tabulador pegado |
+| [TestEndoscopyReport_ConsultationRefusesIt](../tests/endoscopy_report_test.go) | un informe bajo una ficha de consulta se rechaza: quedaría invisible |

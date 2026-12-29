@@ -197,6 +197,10 @@ func Demo() (view.Demo, error) {
 	if err != nil {
 		return view.Demo{}, err
 	}
+	// Antes que las fichas: el formulario de cada una se fija al crearla, según el servicio.
+	if err := configureForm(mod, demoPanendoscopy, clinicalencounter.FormPanendoscopy); err != nil {
+		return view.Demo{}, err
+	}
 	juan := demoPatients[0]
 	baseAt := int64(data.Visits[0].AttentionAt)
 	if _, err := mod.CreateVisit(clinicalencounter.CreateVisitArgs{
@@ -214,7 +218,7 @@ func Demo() (view.Demo, error) {
 		TenantId: demoTenantID, Id: "visit1c", PatientId: juan.id, PatientNameSnapshot: juan.name,
 		PatientRutSnapshot: juan.document, DoctorId: demoDoctorID, DoctorNameSnapshot: "Dr. Morales",
 		DoctorSpecialtySnapshot: "Gastroenterología", AttentionAt: baseAt - int64(60*time.Day),
-		Reason: "Panendoscopía", Diagnostic: "Mucosa gástrica normal",
+		ServiceId: demoPanendoscopy, Reason: "Panendoscopía",
 	}); err != nil {
 		return view.Demo{}, err
 	}
@@ -241,9 +245,6 @@ func Demo() (view.Demo, error) {
 		return view.Demo{}, err
 	}
 	if err := attach(mod, data.Visits[0].Id, demoPhoto, demoReport); err != nil {
-		return view.Demo{}, err
-	}
-	if err := configureForm(mod, demoPanendoscopy, clinicalencounter.FormPanendoscopy); err != nil {
 		return view.Demo{}, err
 	}
 	return view.Demo{
