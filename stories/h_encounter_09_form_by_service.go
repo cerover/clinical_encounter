@@ -43,7 +43,9 @@ var FormChosenByTheBookedService = apptest.Story[Given]{
 		doc.FindField(clinicalencounter.EndoscopyReport_.Indication).ExpectValue("Panendoscopía")
 		doc.FindField(clinicalencounter.EndoscopyReport_.Pylorus).ExpectValue("Céntrico y permeable.")
 		doc.FindField(clinicalencounter.MedicalHistory_.Reason).ExpectGone()
-		doc.FillField(clinicalencounter.EndoscopyReport_.Conclusion, "Gastropatía eritematosa antral leve")
+		// Se escribe con los signos de todos los días («2 - 3 mg/ev», «(+)») y queda guardado: al entrar de nuevo está.
+		doc.FillField(clinicalencounter.EndoscopyReport_.Premedication, "Midazolam 2 - 3 mg/ev")
+		doc.FillField(clinicalencounter.EndoscopyReport_.Conclusion, "Gastropatía eritematosa, ureasa (+), PA 120/80")
 
 		// «Informe» lo arma en el visor de la ficha.
 		viewer := doc.Find(mediaviewer.NameMediaViewer.Root())
@@ -56,5 +58,12 @@ var FormChosenByTheBookedService = apptest.Story[Given]{
 		doc.Find(targetdate.NameTargetDate.Class(targetdate.PartRow)).WithText("Panendoscopía").ExpectVisible()
 		doc.FindField(clinicalencounter.MedicalHistory_.Reason).ExpectVisible()
 		doc.FindField(clinicalencounter.EndoscopyReport_.Indication).ExpectGone()
+
+		again := app.NewSession()
+		g.SignIn(again, "12345678-5", "Dra. Ana Rojas")
+		again.OpenScreen(encounterui.ID)
+		selectsearch.Only(again).Choose("09:00")
+		again.FindField(clinicalencounter.EndoscopyReport_.Premedication).ExpectValue("Midazolam 2 - 3 mg/ev")
+		again.FindField(clinicalencounter.EndoscopyReport_.Conclusion).ExpectValue("Gastropatía eritematosa, ureasa (+), PA 120/80")
 	},
 }

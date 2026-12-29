@@ -14,23 +14,28 @@ func (m *Module) formOf(serviceID string) (string, error) {
 	if serviceID == "" {
 		return FormConsultation, nil
 	}
-	var kind string
-	var found bool
-	err := m.store.ReadAll(
-		func() model.Model { return &ServiceForm{} },
-		crud.Query{Conditions: []storage.Condition{storage.Eq(ServiceForm_.ServiceId, serviceID)}},
-		func(rec model.Model) {
-			kind = rec.(*ServiceForm).FormKind
-			found = true
-		},
-	)
+	row, err := m.serviceForm(serviceID)
 	if err != nil {
 		return "", err
 	}
-	if !found {
+	if row == nil {
 		return FormConsultation, nil
 	}
-	return kind, nil
+	return row.FormKind, nil
+}
+
+// serviceForm es la fila de service_form del servicio, o nil si no tiene (el servicio es único en la tabla).
+func (m *Module) serviceForm(serviceID string) (*ServiceForm, error) {
+	var row *ServiceForm
+	err := m.store.ReadAll(
+		func() model.Model { return &ServiceForm{} },
+		crud.Query{Conditions: []storage.Condition{storage.Eq(ServiceForm_.ServiceId, serviceID)}},
+		func(rec model.Model) { row = rec.(*ServiceForm) },
+	)
+	if err != nil {
+		return nil, err
+	}
+	return row, nil
 }
 
 // fillServiceName pone en p el nombre del servicio que la lista muestra (nada si no hay Deps.Services).

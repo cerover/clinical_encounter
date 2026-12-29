@@ -46,6 +46,15 @@ a, err := enc.ImportAttachment(Attachment{
 })
 ```
 
+`ImportEndoscopyReport` guarda el informe de una panendoscopía antigua bajo su ficha (`FormKind: FormPanendoscopy`), con el
+texto tal como llega.
+
+`ImportServiceForm` asigna el formulario que abre un servicio; si ya tiene uno, lo respeta.
+
+```go
+f, err := enc.ImportServiceForm(ServiceForm{TenantId: t, ServiceId: "svc-panendoscopia", FormKind: FormPanendoscopy})
+```
+
 ## Mapa de documentación
 
 - [Arquitectura (ARCHITECTURE.md)](docs/ARCHITECTURE.md)

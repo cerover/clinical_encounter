@@ -1,8 +1,10 @@
 package clinical_encounter
 
 import (
+	"webtyp.com/crud"
 	"webtyp.com/model"
 	"webtyp.com/orm"
+	"webtyp.com/storage"
 	"webtyp.com/time"
 )
 
@@ -114,4 +116,96 @@ func (m *Module) ImportAttachment(a Attachment) (*Attachment, error) {
 		return nil, err
 	}
 	return &a, nil
+}
+
+// ImportServiceForm deja asignado el formulario que abre un servicio al cargar los datos de un sistema anterior: sin esta
+// fila, su reserva abre la consulta. La crea con el nombre del servicio; si el servicio ya tiene formulario lo respeta
+// (la administradora pudo cambiarlo en «Formulario por servicio»), de modo que repetir la importación no duplica ni pisa.
+// Requiere tenant, servicio y un formulario que exista (Form* de const.go). Como ImportVisit: no publica eventos ni abre
+// transacción.
+//
+// Ejemplo: f, err := enc.ImportServiceForm(ServiceForm{TenantId: t, ServiceId: "svc-panendoscopia", FormKind: FormPanendoscopy})
+func (m *Module) ImportServiceForm(f ServiceForm) (*ServiceForm, error) {
+	if f.TenantId == "" {
+		return nil, &model.FieldError{Field: ServiceForm_.TenantId, Err: ErrTenantRequired}
+	}
+	if f.ServiceId == "" {
+		return nil, ErrMissingArgs
+	}
+	if !knownForm(f.FormKind) {
+		return nil, &model.FieldError{Field: ServiceForm_.FormKind, Err: ErrUnknownForm}
+	}
+	existing, err := m.serviceForm(f.ServiceId)
+	if err != nil {
+		return nil, err
+	}
+	if existing != nil {
+		return existing, nil
+	}
+	if err := m.fillServiceName(&f); err != nil {
+		return nil, err
+	}
+	f.Id = m.store.NewID()
+	if err := m.db.Create(&f); err != nil {
+		return nil, err
+	}
+	return &f, nil
+}
+
+// ImportEndoscopyReport guarda el informe de una panendoscopía de un sistema anterior bajo su ficha ya importada con
+// FormKind FormPanendoscopy. Guarda el texto tal como llega: una casilla vacía queda vacía, nunca con el examen normal que
+// se escribe solo al atender (StartFrom), porque sería inventar un hallazgo. Hay un informe por ficha: importar otra vez
+// lo actualiza y conserva su id. Requiere tenant y ficha. Como ImportVisit: no publica eventos ni abre transacción.
+//
+// Ejemplo: r, err := enc.ImportEndoscopyReport(EndoscopyReport{TenantId: t, MedicalHistoryId: "1705189083340000000",
+//
+//	Indication: "Dispepsia", Esophagus: "Mucosa normal.", UreaseTest: true, Conclusion: "Gastritis leve"})
+func (m *Module) ImportEndoscopyReport(r EndoscopyReport) (*EndoscopyReport, error) {
+	if r.TenantId == "" {
+		return nil, &model.FieldError{Field: EndoscopyReport_.TenantId, Err: ErrTenantRequired}
+	}
+	if r.MedicalHistoryId == "" {
+		return nil, ErrMissingArgs
+	}
+	visit, err := m.GetVisit(r.TenantId, r.MedicalHistoryId)
+	if err != nil {
+		return nil, err
+	}
+	if visit.FormKind != FormPanendoscopy {
+		return nil, ErrNotPanendoscopy
+	}
+	existing, err := m.ReportOf(r.MedicalHistoryId)
+	if err != nil {
+		return nil, err
+	}
+	r.UpdatedAt = time.NowNano()
+	if existing != nil {
+		r.Id = existing.Id
+		if err := m.db.Update(&r, orm.Eq(EndoscopyReport_.Id, r.Id), orm.Eq(EndoscopyReport_.TenantId, r.TenantId)); err != nil {
+			return nil, err
+		}
+		return &r, nil
+	}
+	r.Id = m.store.NewID()
+	if err := m.db.Create(&r); err != nil {
+		return nil, err
+	}
+	return &r, nil
+}
+
+// ReportOf es el informe de panendoscopía de una ficha, o nil si no tiene. Es para el código del servidor (el
+// importador comprueba con él lo que guardó); la pantalla lo lee por su operación, con permisos.
+//
+// Ejemplo: r, err := enc.ReportOf("1705189083340000000") // r == nil si la ficha es una consulta
+func (m *Module) ReportOf(visitID string) (*EndoscopyReport, error) {
+	var row *EndoscopyReport
+	err := m.store.ReadAll(
+		func() model.Model { return &EndoscopyReport{} },
+		crud.Query{Conditions: []storage.Condition{storage.Eq(EndoscopyReport_.MedicalHistoryId, visitID)}},
+		func(rec model.Model) { row = rec.(*EndoscopyReport) },
+	)
+	if err != nil {
+		return nil, err
+	}
+	return row, nil
 }

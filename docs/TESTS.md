@@ -11,6 +11,11 @@
 | [TestImportAttachmentNeverMovesToAnotherVisit](../tests/import_test.go) | regla |
 | [TestImportAttachmentRejects](../tests/import_test.go) | regla |
 | [TestImportAttachmentTwiceKeepsNumber](../tests/import_test.go) | regla |
+| [TestImportServiceFormOpensTheReport](../tests/import_test.go) | sin formulario asignado la reserva de panendoscopía abre la consulta; importado, abre el informe |
+| [TestImportServiceFormKeepsTheChosenOne](../tests/import_test.go) | repetir la importación no duplica ni pisa el formulario que eligió la administradora |
+| [TestImportServiceFormRejects](../tests/import_test.go) | sin tenant, sin servicio o con un formulario que no existe, no importa |
+| [TestImportEndoscopyReportKeepsTheText](../tests/import_test.go) | el informe antiguo queda tal como llegó, sin el examen normal en lo vacío; repetir actualiza y no duplica |
+| [TestImportEndoscopyReportRejects](../tests/import_test.go) | sin tenant, sin ficha, con una ficha que no existe o que es consulta, no importa |
 | [TestImportVisitKeepsDates](../tests/import_test.go) | regla |
 | [TestImportVisitMissingReason](../tests/import_test.go) | regla |
 | [TestImportVisitNoDate](../tests/import_test.go) | regla |
@@ -69,3 +74,4 @@
 | [TestServiceChoiceListsCatalogServices](../tests/endoscopy_report_test.go) | leer `service_choice` devuelve los servicios activos del catálogo |
 | [TestServiceFormKeepsServiceName](../tests/endoscopy_report_test.go) | crear `service_form` guarda el nombre del servicio desde `ServiceCard` |
 | [TestServiceFormOneRowPerService](../tests/endoscopy_report_test.go) | crear una segunda fila de `service_form` para el mismo servicio devuelve error |
+| [TestVisitKeepsWhatADoctorWrites](../tests/clinical_text_test.go) | se guardan «120/80», «(+)», «95%», «ok» y un tabulador pegado |

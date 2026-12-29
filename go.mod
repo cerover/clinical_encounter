@@ -14,7 +14,7 @@ require (
 	webtyp.com/fmt v1.0.6
 	webtyp.com/form v0.4.108
 	webtyp.com/html v0.0.42
-	webtyp.com/input v0.2.25
+	webtyp.com/input v0.2.26
 	webtyp.com/lang v0.1.30
 	webtyp.com/layout v0.4.1
 	webtyp.com/model v0.3.0

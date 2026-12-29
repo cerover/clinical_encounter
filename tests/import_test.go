@@ -1,7 +1,9 @@
 package tests
 
 import (
+	"errors"
 	"testing"
+	"webtyp.com/model"
 	"webtyp.com/orm"
 	"webtyp.com/storage/mem"
 	"webtyp.com/time"
@@ -312,5 +314,131 @@ func TestImportAttachmentRejects(t *testing.T) {
 	noFile.File = ""
 	if _, err := m.ImportAttachment(noFile); err != clinicalencounter.ErrMissingArgs {
 		t.Errorf("sin archivo: expected ErrMissingArgs, got %v", err)
+	}
+}
+
+// clinicWithServices arma el módulo con el catálogo de servicios y sin ningún formulario asignado: así queda la base
+// recién importada del sistema anterior.
+func clinicWithServices(t *testing.T) *clinicalencounter.Module {
+	t.Helper()
+	m, err := clinicalencounter.New(orm.New(mem.New()), clinicalencounter.Deps{TenantID: "t1", Zone: clinicZone, IDs: &testIDGen{}, Services: panendoscopyServices{}})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	return m
+}
+
+func panendoscopyForm() clinicalencounter.ServiceForm {
+	return clinicalencounter.ServiceForm{TenantId: "t1", ServiceId: panendoscopyService, FormKind: clinicalencounter.FormPanendoscopy}
+}
+
+// Sin la fila, la reserva de panendoscopía abre la consulta; importada, abre el informe y la pantalla la nombra.
+func TestImportServiceFormOpensTheReport(t *testing.T) {
+	m := clinicWithServices(t)
+	if v := openVisit(t, m, "v1", panendoscopyService, "antes"); v.FormKind != clinicalencounter.FormConsultation {
+		t.Fatalf("sin fila: want consultation, got %q", v.FormKind)
+	}
+	saved, err := m.ImportServiceForm(panendoscopyForm())
+	if err != nil {
+		t.Fatalf("ImportServiceForm: %v", err)
+	}
+	if saved.Id == "" || saved.ServiceName != "Panendoscopía" {
+		t.Errorf("want id and service name, got %+v", saved)
+	}
+	if v := openVisit(t, m, "v2", panendoscopyService, "después"); v.FormKind != clinicalencounter.FormPanendoscopy {
+		t.Errorf("con fila: want panendoscopy, got %q", v.FormKind)
+	}
+}
+
+// Repetir la importación no duplica la fila ni pisa el formulario que la administradora ya eligió en la pantalla.
+func TestImportServiceFormKeepsTheChosenOne(t *testing.T) {
+	m := clinicWithServices(t)
+	chosen := panendoscopyForm()
+	chosen.FormKind = clinicalencounter.FormConsultation
+	first, err := m.ImportServiceForm(chosen)
+	if err != nil {
+		t.Fatalf("first ImportServiceForm: %v", err)
+	}
+	again, err := m.ImportServiceForm(panendoscopyForm())
+	if err != nil {
+		t.Fatalf("second ImportServiceForm: %v", err)
+	}
+	if again.Id != first.Id || again.FormKind != clinicalencounter.FormConsultation {
+		t.Errorf("want the first row untouched, got %+v", again)
+	}
+}
+
+func TestImportServiceFormRejects(t *testing.T) {
+	m := clinicWithServices(t)
+	noService := panendoscopyForm()
+	noService.ServiceId = ""
+	if _, err := m.ImportServiceForm(noService); err != clinicalencounter.ErrMissingArgs {
+		t.Errorf("sin servicio: expected ErrMissingArgs, got %v", err)
+	}
+	unknown := panendoscopyForm()
+	unknown.FormKind = "colonoscopy"
+	var field *model.FieldError
+	if _, err := m.ImportServiceForm(unknown); !errors.As(err, &field) || field.Err != clinicalencounter.ErrUnknownForm {
+		t.Errorf("formulario inexistente: expected ErrUnknownForm, got %v", err)
+	}
+	noTenant := panendoscopyForm()
+	noTenant.TenantId = ""
+	if _, err := m.ImportServiceForm(noTenant); !errors.As(err, &field) || field.Err != clinicalencounter.ErrTenantRequired {
+		t.Errorf("sin tenant: expected ErrTenantRequired, got %v", err)
+	}
+}
+
+// oldPanendoscopy importa una ficha antigua con el formulario indicado.
+func oldPanendoscopy(t *testing.T, m *clinicalencounter.Module, id, form string) {
+	t.Helper()
+	if _, err := m.ImportVisit(clinicalencounter.MedicalHistory{Id: id, TenantId: "t1", PatientId: "p1", DoctorId: "d1", AttentionAt: 1700000000,
+		Reason: "Dispepsia", FormKind: form, PatientNameSnapshot: "Ana", DoctorNameSnapshot: "Dr. Rojas"}); err != nil {
+		t.Fatalf("ImportVisit: %v", err)
+	}
+}
+
+// El informe antiguo queda tal como llegó: una casilla vacía no se llena con el examen normal, y repetir no duplica.
+func TestImportEndoscopyReportKeepsTheText(t *testing.T) {
+	m := clinicWithServices(t)
+	oldPanendoscopy(t, m, "v1", clinicalencounter.FormPanendoscopy)
+	report := clinicalencounter.EndoscopyReport{TenantId: "t1", MedicalHistoryId: "v1", Indication: "Dispepsia", Stomach: "Erosión de 3 mm.", UreaseTest: true, Conclusion: "1.- Gastritis"}
+	first, err := m.ImportEndoscopyReport(report)
+	if err != nil {
+		t.Fatalf("ImportEndoscopyReport: %v", err)
+	}
+	report.Conclusion = "1.- Gastritis erosiva"
+	if _, err := m.ImportEndoscopyReport(report); err != nil {
+		t.Fatalf("repetir: %v", err)
+	}
+	got, err := m.ReportOf("v1")
+	if err != nil || got == nil {
+		t.Fatalf("ReportOf = %v, %v", got, err)
+	}
+	if got.Id != first.Id || got.Conclusion != "1.- Gastritis erosiva" {
+		t.Errorf("want the same row updated, got %+v", got)
+	}
+	if got.Esophagus != "" || got.Stomach != "Erosión de 3 mm." || !got.UreaseTest || got.Biopsy {
+		t.Errorf("want the text as it came, got %+v", got)
+	}
+}
+
+func TestImportEndoscopyReportRejects(t *testing.T) {
+	m := clinicWithServices(t)
+	oldPanendoscopy(t, m, "consulta", clinicalencounter.FormConsultation)
+	for name, c := range map[string]struct {
+		report clinicalencounter.EndoscopyReport
+		want   error
+	}{
+		"sin ficha":         {clinicalencounter.EndoscopyReport{TenantId: "t1"}, clinicalencounter.ErrMissingArgs},
+		"ficha inexistente": {clinicalencounter.EndoscopyReport{TenantId: "t1", MedicalHistoryId: "otra"}, clinicalencounter.ErrNotFound},
+		"ficha de consulta": {clinicalencounter.EndoscopyReport{TenantId: "t1", MedicalHistoryId: "consulta"}, clinicalencounter.ErrNotPanendoscopy},
+		"sin tenant":        {clinicalencounter.EndoscopyReport{MedicalHistoryId: "consulta"}, clinicalencounter.ErrTenantRequired},
+	} {
+		if _, err := m.ImportEndoscopyReport(c.report); !errors.Is(err, c.want) {
+			var field *model.FieldError
+			if !errors.As(err, &field) || field.Err != c.want {
+				t.Errorf("%s: want %v, got %v", name, c.want, err)
+			}
+		}
 	}
 }

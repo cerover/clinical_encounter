@@ -17,6 +17,8 @@ const (
 	ErrNeedsVisit model.Invalid = "this belongs to a medical history; choose one first"
 	// ErrUnknownForm: service_form solo acepta los formularios de const.go (Form*).
 	ErrUnknownForm model.Invalid = "unknown form for the service"
+	// ErrNotPanendoscopy: el informe importado va solo bajo una ficha con ese formulario; en otra no se vería.
+	ErrNotPanendoscopy model.Invalid = "the visit does not use the panendoscopy form"
 	// ErrVisitClosedAddAddendum: lo que llega para una ficha ya completada va como adenda (D28); la bandeja muestra el
 	// texto que no entró.
 	ErrVisitClosedAddAddendum model.Conflict = "the visit was already closed: add it as an addendum"

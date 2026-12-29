@@ -126,6 +126,43 @@ a, err := enc.ImportAttachment(Attachment{
 })
 ```
 
+`ImportEndoscopyReport` guarda el informe de una panendoscopía antigua bajo su ficha, importada antes con `FormKind:
+FormPanendoscopy`. Guarda el texto tal como llega: lo vacío queda vacío, nunca con el examen normal que se escribe solo al
+atender. Hay un informe por ficha; repetir lo actualiza. `ReportOf(visitID)` lo devuelve para comprobarlo.
+
+```go
+r, err := enc.ImportEndoscopyReport(EndoscopyReport{TenantId: t, MedicalHistoryId: "1705189083340000000",
+	Indication: "Dispepsia", Esophagus: "Mucosa normal.", UreaseTest: true, Conclusion: "Gastritis leve"})
+```
+
+`ImportServiceForm` deja asignado el formulario que abre un servicio (`service_form`) al cargar los datos: sin esa fila la
+reserva abre la consulta. Si el servicio ya tiene formulario lo respeta, así que repetir la carga no pisa lo que la
+administradora eligió en «Formulario por servicio».
+
+```go
+f, err := enc.ImportServiceForm(ServiceForm{TenantId: t, ServiceId: "svc-panendoscopia", FormKind: FormPanendoscopy})
+```
+
+## Agregar el formulario de otra especialidad
+
+El formulario lo elige el **servicio reservado**, no el doctor: el mismo gastroenterólogo atiende una panendoscopía (informe)
+y una consulta (ficha básica). Un formulario nuevo son estas piezas, sin otro módulo ni otra pantalla:
+
+1. Una tabla hija de la ficha en `definition.go`, como `EndoscopyReportModel` (`ShownInParentForm`, `OneRowPerParent`).
+2. Su plantilla (`StartFrom`) y su documento (`DocumentName`, `Document`), como en `endoscopy_report.go`.
+3. Una constante `Form*` en `const.go`, aceptada en `knownForm`, y su caso en `(*MedicalHistory).ShowsChild`.
+4. Su texto en `ui.FormLabel` y su opción en `serviceFormsScreen`.
+5. Su tabla en `migrate/` y en las reglas de `sync.go`, para que funcione sin conexión.
+
+## De dónde sale el informe de panendoscopía
+
+- **Secciones y términos:** WEO [MST 3.0](https://worldendo.org/resources/minimal-standard-terminology); la forma de los datos
+  sigue a FHIR `DiagnosticReport`. El texto normal de cada órgano es el de Pa100T.
+- **12 fotos en la primera hoja:** los 10 puntos fijos de la norma ESGE
+  ([2001](https://www.thieme-connect.de/products/all/doi/10.1055/s-2001-42537)) más 2 hallazgos.
+- **Rearmar el PDF en cada cambio es barato:** con 12 fotos JPEG de 800×600 toma 7–10 ms nativo y pesa unos 3,4 MB (medido el
+  2026-12-04 en `webtyp/pdf`; no se midió en el navegador). La espera de 0,5 s evita recargar el visor a cada tecla.
+
 ## Ejemplo de Raíz de Composición
 
 ```go
