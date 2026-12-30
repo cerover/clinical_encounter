@@ -9,13 +9,13 @@ documento (ver "Error de diseño descartado" abajo).
 ## La idea
 
 El doctor NUNCA busca un paciente. Abre su agenda del día y ve únicamente los
-pacientes que tienen una **reserva confirmada** con él para hoy — el mismo
+pacientes que tienen una **reserva** con él para hoy — el mismo
 principio que ya aplica `webtyp/app-demo/modules/medicalhistory` (demo de
 referencia, con datos falsos) pero con datos reales:
 
 ```
 appointment_booking.list_reservations_by_staff(staff_id, from=hoy, to=hoy)
-    → filtrar Status == CONFIRMED
+    → cada reserva trae dónde está el paciente
     → para cada reserva: patient_directory.get_patient(reservation.client_id)
     → picker: "09:00  Juan Pérez  12.345.678-9"
 ```
@@ -116,8 +116,13 @@ cambiar de paciente).
   junto a «Cámara» y «Archivo»: dibujan el PDF en el visor con las fotos de la
   ficha y lo vuelven a dibujar con cada cambio
   (`crudview`: `OneRowPerParent`, `view.PrintableRecord`, `BrowserDeps.Documents`).
-- **Reserva pendiente:** se ve en la agenda, no se elige y dice por qué («confírmela
-  en recepción para atender»).
+- **Selector del paciente:** nombre y edad, debajo «hora · RUT», y a la derecha una palabra que dice dónde está:
+  «No ha llegado», «En espera», «En atención», «Atendida», «No asistió» o «En conflicto». Solo una en conflicto no se
+  elige (se resuelve en recepción).
+- **Atención:** elegir un paciente deja su reserva «En atención», haya marcado recepción la llegada o no. Al elegir a
+  otro, la anterior queda «Atendida» si se escribió una ficha; si solo se miró, vuelve a como estaba. Del último
+  paciente del día se encarga el cierre del día de `appointment_booking`. La pantalla guarda el aviso como un registro
+  `attention` (paso `START` o `LEAVE`), que funciona sin conexión.
 - **Periféricos:** el menú de la persona ofrece «Periféricos · Probar» en toda app
   con cámara: cámara, joystick, contadores grandes y la última captura, sin guardar
   nada (`components/peripheralcheck`, `layout/app/peripherals.go`).
@@ -129,7 +134,7 @@ menú de la persona: «Medicina general» (Dra. Soto), «Box de gastroscopía»
 (Dr. Rojas; cámara y joystick simulados: la tecla J es el botón; Juan Pérez viene
 con una reserva de Panendoscopía) y «Recepción»
 (no es médico). Cada caso trae un registro por situación: paciente sin fichas, con
-fichas sin adjuntos, con adjuntos, reserva pendiente. `tests/demo_test.go` abre
+fichas sin adjuntos, con adjuntos, paciente que no figura como llegado. `tests/demo_test.go` abre
 cada caso (`demotest.EveryCase`). Historias: H-ENCOUNTER-01 a 10 (`stories/`).
 
 ## Error de diseño descartado

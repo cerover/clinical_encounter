@@ -18,9 +18,9 @@ import (
 const crudToggle = "cv-crudtoggle"
 
 var (
-	textConfirmed          = func() string { return lang.Translate("Confirmed").String() }
-	textPending            = func() string { return lang.Translate("Pending").String() }
-	textConfirmAtReception = func() string { return lang.Translate("confirm it at reception to attend").String() }
+	textWaiting            = func() string { return lang.Translate("Waiting").String() }
+	textNotArrived         = func() string { return lang.Translate("Not arrived").String() }
+	textInCare             = func() string { return lang.Translate("In care").String() }
 	textNoRecords          = func() string { return lang.Translate("Choose a patient from today's agenda; if they have no records yet, press + to create the first one").String() }
 	textSaveRecordFirst    = func() string { return lang.Translate("Save the record first").String() }
 	textSavedHere          = func() string { return lang.Translate("Saved on this device").String() }
@@ -45,7 +45,7 @@ type Given struct {
 	EnableForStaff         func(admin *apptest.Session, service, durationMin string)
 	EnableStaffDay         func(admin *apptest.Session, weekday int)
 	AddPatient             func(admin *apptest.Session, rut, name string)
-	BookSlot               func(admin *apptest.Session, specialty, service, professional, dateYYYYMMDD, hourHHMM, patientRut, patientName string, confirm bool)
+	BookSlot               func(admin *apptest.Session, specialty, service, professional, dateYYYYMMDD, hourHHMM, patientRut, patientName string, arrived bool)
 	UseFormForService      func(admin *apptest.Session, service, formKind string) // la reserva del servicio abre ese formulario (service_form)
 	SignIn                 func(ses *apptest.Session, rut, personName string)
 	PractitionerRole       string
@@ -55,7 +55,7 @@ type Given struct {
 
 // All son las historias de usuario de la atención clínica.
 var All = apptest.Stories[Given]{
-	AgendaShowsTodayWithStatusAndBlocksPending,
+	AgendaShowsWhereEachPatientIs,
 	AgendaOpensOnEntryAndListsEncounters,
 	NewEncounterPreFillsDoctorAndPatient,
 	LiveAgendaUpdatesWithoutReload,

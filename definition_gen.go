@@ -1059,6 +1059,63 @@ var ServiceForm_ = struct {
 	ServiceName: "service_name",
 }
 
+type Attention struct {
+	Id string
+	TenantId string
+	ReservationId string
+	Step string
+}
+
+func (m *Attention) ModelName() string { return "attention" }
+
+func (m *Attention) Schema() []model.Field { return AttentionModel.Fields }
+
+func (m *Attention) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.ReservationId, &m.Step} }
+
+func (m *Attention) IsNil() bool { return m == nil }
+
+func (m *Attention) EncodeFields(w model.FieldWriter) {
+	if m.Id != "" { w.String("id", m.Id) }
+	w.String("tenant_id", m.TenantId)
+	w.String("reservation_id", m.ReservationId)
+	w.String("step", m.Step)
+}
+
+func (m *Attention) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("reservation_id"); ok { m.ReservationId = v }
+	if v, ok := r.String("step"); ok { m.Step = v }
+}
+
+type AttentionList []*Attention
+
+func (s *AttentionList) Len() int             { return len(*s) }
+func (s *AttentionList) At(i int) model.Fielder { return (*s)[i] }
+func (s *AttentionList) Append() model.Fielder  { v := &Attention{}; *s = append(*s, v); return v }
+func (s *AttentionList) IsNil() bool          { return s == nil }
+func (s *AttentionList) EncodeFields(_ model.FieldWriter) {}
+func (s *AttentionList) DecodeFields(_ model.FieldReader) {}
+
+func (m *Attention) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+func (*Attention) Allow() model.Action     { return AttentionModel.Allow }
+func (*AttentionList) Allow() model.Action { return AttentionModel.Allow }
+
+var Attention_ = struct {
+	Id string
+	TenantId string
+	ReservationId string
+	Step string
+}{
+	Id: "id",
+	TenantId: "tenant_id",
+	ReservationId: "reservation_id",
+	Step: "step",
+}
+
 // ModelName is the module identity: Definition.Name.
 const ModelName = "clinical_encounter"
 
@@ -1179,5 +1236,15 @@ func (m *Module) MountOperations(reg crud.Registry) {
 	})
 	reg.AddReadOnlyEntity(&ServiceChoice{}, func() model.Model { return &ServiceChoice{} }, func(a crud.CurrentUser, args crud.ReadArgs, filter model.Model) (model.ModelSlice, error) {
 		return (&ServiceChoice{}).Read(a, filter.(*ServiceChoice), args, m)
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &Attention{},
+		NewList: func() model.ModelSlice { return &AttentionList{} },
+		Store: m.StoreAttention(),
+		Rules: AttentionModel.Rules,
+		MFA: AttentionModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*Attention).Create(a, tx, m)
+		},
 	})
 }

@@ -13,6 +13,7 @@ const (
 	ErrLineNotPending     model.Conflict = "line is not pending deduction"
 	ErrNotProfessional    model.Invalid  = "only the professional of the visit can complete it"
 	ErrPatientNotInAgenda model.Invalid  = "patient is not on your agenda today"
+	ErrUnknownStep        model.Invalid  = "unknown attention step"
 	// ErrNeedsVisit: un adjunto o un informe siempre pertenece a una ficha.
 	ErrNeedsVisit model.Invalid = "this belongs to a medical history; choose one first"
 	// ErrUnknownForm: service_form solo acepta los formularios de const.go (Form*).

@@ -26,3 +26,7 @@ func (m *Module) StoreEndoscopyReport() crud.Store { return m.store }
 // StoreServiceForm es el almacenamiento de service_form.
 // Ejemplo: store := m.StoreServiceForm()
 func (m *Module) StoreServiceForm() crud.Store { return m.store }
+
+// StoreAttention es el almacenamiento de attention.
+// Ejemplo: store := m.StoreAttention()
+func (m *Module) StoreAttention() crud.Store { return m.store }

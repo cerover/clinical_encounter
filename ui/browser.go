@@ -22,13 +22,14 @@ import (
 const (
 	textPickPatient lang.Text = "Select a patient from today's agenda..."
 	textYears       lang.Text = "years"
-	textPending     lang.Text = "Pending"
-	textConfirmed   lang.Text = "Confirmed"
+	textNotArrived  lang.Text = "Not arrived"
+	textWaiting     lang.Text = "Waiting"
+	textInCare      lang.Text = "In care"
 	textCompleted   lang.Text = "Completed"
 	textNoShow      lang.Text = "No show"
 	textConflicted  lang.Text = "Conflict"
-	// textConfirmAtReception explica por qué una reserva que no se atiende (pendiente) no se puede elegir.
-	textConfirmAtReception lang.Text = "confirm it at reception to attend"
+	// textSave nombra la acción en «No se pudo …» cuando el estado de la atención no llegó a guardarse.
+	textSave lang.Text = "save"
 	// textNoRecords es lo que muestra la lista sin fichas: qué va ahí y cómo crear la primera.
 	textNoRecords        lang.Text = "Choose a patient from today's agenda; if they have no records yet, press + to create the first one"
 	textServiceForms     lang.Text = "Form per service"
@@ -40,10 +41,12 @@ const (
 // statusText es la etiqueta visible de un estado de reserva.
 func statusText(status string) string {
 	switch status {
-	case clinicalencounter.ReservationPending:
-		return lang.Translate(textPending).String()
-	case clinicalencounter.ReservationConfirmed:
-		return lang.Translate(textConfirmed).String()
+	case clinicalencounter.ReservationBooked:
+		return lang.Translate(textNotArrived).String()
+	case clinicalencounter.ReservationWaiting:
+		return lang.Translate(textWaiting).String()
+	case clinicalencounter.ReservationInCare:
+		return lang.Translate(textInCare).String()
 	case clinicalencounter.ReservationCompleted:
 		return lang.Translate(textCompleted).String()
 	case clinicalencounter.ReservationNoShow:
@@ -54,25 +57,23 @@ func statusText(status string) string {
 	return status
 }
 
-// optionOf es la fila del selector para una reserva del día: «Nombre, 66 años» / RUT (lo que el doctor usa en sus
-// documentos) / «09:35 · Confirmada». Solo una reserva que se atiende se puede elegir; la que no, dice por qué
-// («21:20 · Pendiente · confírmela en recepción para atender»).
+// optionOf es la fila del selector para una reserva del día: «Nombre, 66 años» / «09:35 · RUT» (lo que el doctor usa
+// en sus documentos) y a la derecha una palabra que dice dónde está el paciente. Solo una en conflicto no se elige.
 func optionOf(e clinicalencounter.AgendaEntry) selectsearch.SsOption {
 	label := e.PatientName
 	if e.PatientAge > 0 {
 		label += ", " + fmt.Convert(e.PatientAge).String() + " " + lang.Translate(textYears).String()
 	}
-	attendable := clinicalencounter.Attendable(e.ReservationStatus)
-	description := e.TimeLabel + " · " + statusText(e.ReservationStatus)
-	if !attendable {
-		description += " · " + lang.Translate(textConfirmAtReception).String()
+	sublabel := e.TimeLabel
+	if e.PatientDocument != "" {
+		sublabel += " · " + e.PatientDocument
 	}
 	return selectsearch.SsOption{
 		ID:          e.ReservationId,
 		Label:       label,
-		Sublabel:    e.PatientDocument,
-		Description: description,
-		Disabled:    !attendable,
+		Sublabel:    sublabel,
+		Description: statusText(e.ReservationStatus),
+		Disabled:    !clinicalencounter.Attendable(e.ReservationStatus),
 	}
 }
 
@@ -80,6 +81,7 @@ func optionOf(e clinicalencounter.AgendaEntry) selectsearch.SsOption {
 // presenter estándar de medical_history filtrado por el paciente de esa reserva (view.WithFilter).
 type doctorAgenda struct {
 	caller    router.Caller
+	ids       model.IDGenerator
 	zone      time.Zone
 	picker    *selectsearch.SelectSearch
 	list      *crudview.CrudView
@@ -129,11 +131,16 @@ func (a *doctorAgenda) loadAgenda() {
 // reserva: su ficha si ya existe; si no, una ficha nueva con el formulario de su servicio y su plantilla, que se guarda
 // con el primer cambio del doctor (elegir mal un paciente no deja una ficha vacía).
 func (a *doctorAgenda) choose(reservationID string) {
+	previous := a.chosen.ReservationId
 	a.chosen = clinicalencounter.AgendaEntry{}
 	for _, e := range a.agenda.Entries {
 		if e.ReservationId == reservationID && clinicalencounter.Attendable(e.ReservationStatus) {
 			a.chosen = e
 		}
+	}
+	if previous != a.chosen.ReservationId {
+		a.attend(previous, clinicalencounter.StepLeave)
+		a.attend(a.chosen.ReservationId, clinicalencounter.StepStart)
 	}
 	if a.list == nil {
 		return
@@ -148,6 +155,24 @@ func (a *doctorAgenda) choose(reservationID string) {
 		}
 		a.list.New()
 	})
+}
+
+// attend avisa que empezó o terminó de atender una reserva y vuelve a leer la agenda, que trae su estado nuevo.
+func (a *doctorAgenda) attend(reservationID, step string) {
+	if reservationID == "" {
+		return
+	}
+	a.caller.Call(router.Operation{Module: clinicalencounter.ModelName, Entity: clinicalencounter.AttentionModel.Name, Action: model.Create},
+		&crud.CreateArgs{Records: []model.Model{&clinicalencounter.Attention{Id: a.ids.NewID(), ReservationId: reservationID, Step: step}}},
+		nil, func(err error) {
+			if err != nil {
+				if a.list != nil {
+					a.list.NotifyError(textSave, err)
+				}
+				return
+			}
+			a.loadAgenda()
+		})
 }
 
 // visitOfChosen es la ficha de la reserva elegida entre las listadas, o "" si aún no tiene.
@@ -207,6 +232,7 @@ func (a *doctorAgenda) newRecord() model.Model {
 func Screens(d view.BrowserDeps) []view.Screen {
 	a := &doctorAgenda{
 		caller: d.Caller,
+		ids:    d.IDs,
 		zone:   d.Zone,
 		picker: &selectsearch.SelectSearch{Placeholder: textPickPatient, Search: selectsearch.SearchNever, StartOpen: true},
 	}
@@ -271,10 +297,10 @@ func serviceFormsScreen(d view.BrowserDeps) view.Screen {
 		{Key: clinicalencounter.FormPanendoscopy, Value: FormLabel(clinicalencounter.FormPanendoscopy)},
 	}
 	return view.Screen{
-		ID:            ServiceFormsID,
-		Label:         textServiceForms,
-		Icon:          string(svg.Icon(ID)),
-		Permission:    model.ResourceOf(&clinicalencounter.ServiceFormModel),
+		ID:         ServiceFormsID,
+		Label:      textServiceForms,
+		Icon:       string(svg.Icon(ID)),
+		Permission: model.ResourceOf(&clinicalencounter.ServiceFormModel),
 		Presenter: clinicalencounter.NewServiceFormView(d.Caller,
 			view.WithOptions(clinicalencounter.ServiceForm_.FormKind, choices...),
 			view.WithDescription(textServiceFormsHelp)),

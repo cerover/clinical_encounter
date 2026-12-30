@@ -61,20 +61,21 @@ var demoDoctors = []demoDoctor{
 // La agenda de hoy de la demo trae un caso por cada estado que recorren las historias (H-ENCOUNTER-01, 02, 07, 08). En
 // la agenda del gastroenterólogo (Dr. Rojas) Juan viene a Panendoscopía y el resto a consulta (H-ENCOUNTER-09):
 //
-//	Juan Pérez   confirmada  ficha con adjuntos (una foto y un PDF)
-//	María López  pendiente   se ve y no se elige: dice que se confirma en recepción
-//	Pedro Soto   confirmada  ficha sin adjuntos
-//	Ana Díaz     confirmada  sin fichas: la lista dice cómo crear la primera
+//	Juan Pérez   en espera     ficha con adjuntos (una foto y un PDF)
+//	María López  sin llegar    se puede atender igual
+//	Pedro Soto   en espera     ficha sin adjuntos
+//	Ana Díaz     sin llegar    sin fichas: la lista dice cómo crear la primera
 type demoPatient struct {
 	id, reservation, name, document, birthdate, status string
 	minutesFromNow                                     int64
+	before                                             string // el estado antes de abrir su ficha
 }
 
 var demoPatients = []demoPatient{
-	{"pat1", "res1", "Juan Pérez", "12.345.678-9", "1958-04-02", clinicalencounter.ReservationConfirmed, 0},
-	{"pat2", "res2", "María López", "9.876.543-2", "1980-09-15", clinicalencounter.ReservationPending, 30},
-	{"pat3", "res3", "Pedro Soto", "15.432.198-7", "1972-01-20", clinicalencounter.ReservationConfirmed, 60},
-	{"pat4", "res4", "Ana Díaz", "20.111.222-3", "1995-06-30", clinicalencounter.ReservationConfirmed, 90},
+	{"pat1", "res1", "Juan Pérez", "12.345.678-9", "1958-04-02", clinicalencounter.ReservationWaiting, 0, ""},
+	{"pat2", "res2", "María López", "9.876.543-2", "1980-09-15", clinicalencounter.ReservationBooked, 30, ""},
+	{"pat3", "res3", "Pedro Soto", "15.432.198-7", "1972-01-20", clinicalencounter.ReservationWaiting, 60, ""},
+	{"pat4", "res4", "Ana Díaz", "20.111.222-3", "1995-06-30", clinicalencounter.ReservationBooked, 90, ""},
 }
 
 //go:embed demo_foto.png
@@ -125,6 +126,30 @@ func (fakeAgendaReader) ActiveByStaff(tenantID, staffID string, from, to time.Un
 }
 
 func (fakeAgendaReader) WatchStaffAgenda(func(string)) {}
+
+// StartCare y LeaveCare cambian el estado de la demo, como lo haría appointment_booking.
+func (fakeAgendaReader) StartCare(_ crud.Tx, tenantID, reservationID, staffID, userID string) error {
+	for i := range demoPatients {
+		if p := &demoPatients[i]; p.reservation == reservationID && p.status != clinicalencounter.ReservationCompleted {
+			p.before, p.status = p.status, clinicalencounter.ReservationInCare
+		}
+	}
+	return nil
+}
+
+func (fakeAgendaReader) LeaveCare(_ crud.Tx, tenantID, reservationID, staffID, userID string, attended bool) error {
+	for i := range demoPatients {
+		p := &demoPatients[i]
+		if p.reservation != reservationID || p.status != clinicalencounter.ReservationInCare {
+			continue
+		}
+		p.status = p.before
+		if attended {
+			p.status = clinicalencounter.ReservationCompleted
+		}
+	}
+	return nil
+}
 
 type fakeServiceReader struct{}
 

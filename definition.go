@@ -209,8 +209,8 @@ var AddendumModel = model.Definition{
 //
 // Ejemplo: &EndoscopyReport{MedicalHistoryId: "ficha-1", Indication: "Dispepsia"}
 var EndoscopyReportModel = model.Definition{
-	Name:  "endoscopy_report",
-	Allow: model.Create | model.Read | model.Update,
+	Name:         "endoscopy_report",
+	Allow:        model.Create | model.Read | model.Update,
 	Rules:        model.Rules{Create: model.AddMyBusinessRule, Read: model.AddMyBusinessRule, Update: model.AddMyBusinessRule},
 	KeepVersions: model.Years(15), // historia clínica: 15 años (ley 20.584, DS 41)
 	Fields: model.Fields{
@@ -262,6 +262,22 @@ var ServiceFormModel = model.Definition{
 	},
 }
 
+// AttentionModel es el aviso de la pantalla «Ficha» de que el profesional empezó o dejó la atención de una reserva
+// (step: Step* de const.go). Es un registro para que funcione sin conexión: se guarda en el equipo y se reenvía.
+//
+// Ejemplo: &Attention{Id: id, ReservationId: "res1", Step: StepStart}
+var AttentionModel = model.Definition{
+	Name:  "attention",
+	Allow: model.Create,
+	Rules: model.Rules{Create: model.AddMyBusinessRule},
+	Fields: model.Fields{
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
+		{Name: "reservation_id", Type: model.Text(), NotNull: true},
+		{Name: "step", Type: model.Text(), NotNull: true},
+	},
+}
+
 var Definition = model.ModuleDefinition{
 	Name: "clinical_encounter",
 	Entities: []model.Definition{
@@ -274,5 +290,6 @@ var Definition = model.ModuleDefinition{
 		EndoscopyReportModel,
 		ServiceFormModel,
 		ServiceChoiceModel,
+		AttentionModel,
 	},
 }

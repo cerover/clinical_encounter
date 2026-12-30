@@ -46,7 +46,9 @@
 | [TestGetVisit_TenantIsolation](../tests/visit_test.go) | regla |
 | [TestListVisitsByPatient](../tests/visit_test.go) | regla |
 | [TestAgendaChange_NotifiesTheDoctor](../tests/agenda_test.go) | Cambio de agenda notifica al profesional |
-| [TestAttendable](../tests/agenda_test.go) | Solo atenciones atendibles aparecen en agenda |
+| [TestAttendable](../tests/agenda_test.go) | El profesional atiende aunque falte la llegada; solo una reserva en conflicto o anulada no abre la ficha |
+| [TestAttention_LeaveIsAttendedOnlyWithAVisit](../tests/attention_test.go) | Salir de un paciente cuenta como atendido solo si quedó ficha de su reserva |
+| [TestAttention_UnknownStepIsRejected](../tests/attention_test.go) | Un paso desconocido se rechaza y no toca la agenda |
 | [TestAttachment_AddedToAnOpenVisit](../tests/attachment_test.go) | Un PDF subido a una ficha abierta queda como adjunto de esa ficha, con tipo y tamaño leídos de los bytes |
 | [TestAttachment_ClosedVisitRefusesIt](../tests/attachment_test.go) | Una ficha cerrada rechaza el adjunto con ErrVisitClosed |
 | [TestAttachment_RefusedTypeIsNotStored](../tests/attachment_test.go) | Un archivo de tipo no permitido no se guarda |

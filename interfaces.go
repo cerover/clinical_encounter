@@ -1,6 +1,7 @@
 package clinical_encounter
 
 import (
+	"webtyp.com/crud"
 	"webtyp.com/fmt"
 	"webtyp.com/time"
 )
@@ -31,13 +32,18 @@ type DoctorReader interface {
 	UserByStaff(tenantID, staffID string) (userID string, found bool, err error)
 }
 
-// AgendaReader es la parte de appointment_booking que este módulo usa: las reservas activas de un profesional en
-// [from, to) con su estado (los valores Reservation* de const.go), y el aviso de cada cambio de su agenda.
+// StaffAgenda es la parte de appointment_booking que este módulo usa: las reservas activas de un profesional en
+// [from, to) con su estado (los valores Reservation* de const.go), el aviso de cada cambio de su agenda y el paso de
+// una reserva a «en atención» y de ahí a atendida.
 // Ejemplo: resIDs, patIDs, svcIDs, starts, statuses, err := a.ActiveByStaff("t1", "doc1", from, to)
 // Ejemplo: a.WatchStaffAgenda(func(staffID string) { … })
-type AgendaReader interface {
+// Ejemplo: err := a.StartCare(tx, "t1", "res1", "doc1", "u1")
+// Ejemplo: err := a.LeaveCare(tx, "t1", "res1", "doc1", "u1", true) // true: escribió en la ficha
+type StaffAgenda interface {
 	ActiveByStaff(tenantID, staffID string, from, to time.Unix) (reservationIDs, patientIDs, serviceIDs []string, startTimes []time.Unix, statuses []string, err error)
 	WatchStaffAgenda(fn func(staffID string))
+	StartCare(tx crud.Tx, tenantID, reservationID, staffID, userID string) error
+	LeaveCare(tx crud.Tx, tenantID, reservationID, staffID, userID string, attended bool) error
 }
 
 // PatientReader es la parte de client_directory que este módulo usa.

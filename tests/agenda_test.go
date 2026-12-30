@@ -2,6 +2,7 @@ package tests
 
 import (
 	"testing"
+	"webtyp.com/crud"
 
 	clinicalencounter "github.com/cerover/clinical_encounter"
 	"webtyp.com/events/inprocess"
@@ -37,10 +38,21 @@ type fakeAgendaReader struct {
 	statuses []string
 	err      error
 	watchers []func(string)
+	care     []string // «start res-1» o «leave res-1 true»: lo que la ficha le pidió a la agenda
 }
 
 func (f *fakeAgendaReader) ActiveByStaff(tenantID, staffID string, fromUtc, toUtc time.Unix) ([]string, []string, []string, []time.Unix, []string, error) {
 	return f.resIDs, f.patIDs, f.svcIDs, f.starts, f.statuses, f.err
+}
+
+func (f *fakeAgendaReader) StartCare(_ crud.Tx, tenantID, reservationID, staffID, userID string) error {
+	f.care = append(f.care, "start "+reservationID+" "+staffID)
+	return nil
+}
+
+func (f *fakeAgendaReader) LeaveCare(_ crud.Tx, tenantID, reservationID, staffID, userID string, attended bool) error {
+	f.care = append(f.care, "leave "+reservationID+" "+fmt.Convert(attended).String())
+	return nil
 }
 
 func (f *fakeAgendaReader) WatchStaffAgenda(fn func(string)) { f.watchers = append(f.watchers, fn) }
@@ -87,7 +99,7 @@ func newAgendaModule(t *testing.T, notices clinicalencounter.Notifier) (*clinica
 		patIDs:   []string{"pat-1", "pat-2"},
 		svcIDs:   []string{"svc-1", "svc-1"},
 		starts:   []time.Unix{1700000000, 1700001800},
-		statuses: []string{clinicalencounter.ReservationConfirmed, clinicalencounter.ReservationPending},
+		statuses: []string{clinicalencounter.ReservationWaiting, clinicalencounter.ReservationBooked},
 	}
 	m, err := clinicalencounter.New(orm.New(mem.New()), clinicalencounter.Deps{TenantID: "t1",
 		Publisher: &inprocess.Broker{},
@@ -124,7 +136,7 @@ func TestMyAgenda(t *testing.T) {
 	if first.PatientAge != 65 { // cumple 66 el 5 de noviembre, la agenda es del 4
 		t.Errorf("age = %d, want 65", first.PatientAge)
 	}
-	if first.ReservationStatus != clinicalencounter.ReservationConfirmed || second.ReservationStatus != clinicalencounter.ReservationPending {
+	if first.ReservationStatus != clinicalencounter.ReservationWaiting || second.ReservationStatus != clinicalencounter.ReservationBooked {
 		t.Errorf("statuses = %q, %q", first.ReservationStatus, second.ReservationStatus)
 	}
 	if second.PatientAge != 0 {
@@ -132,11 +144,12 @@ func TestMyAgenda(t *testing.T) {
 	}
 }
 
-// Solo la reserva confirmada o ya atendida abre la ficha.
+// El profesional atiende aunque falte la llegada; solo una reserva en conflicto (o anulada) no abre la ficha.
 func TestAttendable(t *testing.T) {
 	for status, want := range map[string]bool{
-		clinicalencounter.ReservationConfirmed: true, clinicalencounter.ReservationCompleted: true,
-		clinicalencounter.ReservationPending: false, clinicalencounter.ReservationNoShow: false, clinicalencounter.ReservationConflicted: false,
+		clinicalencounter.ReservationBooked: true, clinicalencounter.ReservationWaiting: true,
+		clinicalencounter.ReservationInCare: true, clinicalencounter.ReservationCompleted: true,
+		clinicalencounter.ReservationNoShow: true, clinicalencounter.ReservationConflicted: false, "CANCELLED": false,
 	} {
 		if got := clinicalencounter.Attendable(status); got != want {
 			t.Errorf("Attendable(%s) = %v, want %v", status, got, want)

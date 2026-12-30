@@ -3,12 +3,12 @@ module github.com/cerover/clinical_encounter
 go 1.27.4
 
 require (
-	webtyp.com/components v0.9.0
+	webtyp.com/components v0.9.3
 	webtyp.com/crud v0.1.1
 	webtyp.com/dbsync v0.3.136
 	webtyp.com/ddl v0.0.70
 	webtyp.com/document v0.0.8
-	webtyp.com/dom v0.13.48
+	webtyp.com/dom v0.13.49
 	webtyp.com/events v0.1.25
 	webtyp.com/files v0.0.4
 	webtyp.com/fmt v1.0.6
@@ -60,5 +60,5 @@ require (
 	webtyp.com/pwa v0.3.0 // indirect
 	webtyp.com/rpc v0.2.74 // indirect
 	webtyp.com/securityevent v0.0.16 // indirect
-	webtyp.com/widget v0.6.61 // indirect
+	webtyp.com/widget v0.6.62 // indirect
 )

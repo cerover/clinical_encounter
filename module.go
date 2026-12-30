@@ -24,7 +24,7 @@ type Deps struct {
 	TenantID     string
 	Zone         time.Zone // requerido: el día de cada atención y la agenda son de la zona de la clínica
 	Doctors      DoctorReader
-	Agenda       AgendaReader
+	Agenda       StaffAgenda
 	Patients     PatientReader
 	Services     ServiceReader // opcional: nil = la agenda muestra la reserva sin el nombre del servicio
 	Notices      Notifier      // opcional: nil = la agenda del profesional no se refresca sola
@@ -43,7 +43,7 @@ type Module struct {
 	tenantID     string
 	zone         time.Zone
 	doctors      DoctorReader
-	agenda       AgendaReader
+	agenda       StaffAgenda
 	patients     PatientReader
 	services     ServiceReader
 	notices      Notifier

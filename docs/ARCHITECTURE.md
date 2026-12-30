@@ -60,6 +60,16 @@ que asigna un estado hoy (`StatusCreated`, en la creación) — no existen méto
 solo las operaciones respaldadas por métodos reales (create/list/get) — no inventa operaciones de transición para
 estados FSM que no tienen lógica de negocios correspondiente aún. Añadir ésos es un cambio a futuro, separado.
 
+## La atención y la reserva
+
+La ficha le dice al módulo de reservas dónde está el paciente, por la interfaz `StaffAgenda` (`Deps.Agenda`). La
+pantalla crea un registro `attention` y su regla llama:
+
+- `START` → `StartCare`: la reserva pasa a «En atención», haya llegado o no el paciente.
+- `LEAVE` → `LeaveCare`: «Atendida» si hay una ficha de esa reserva; si no, vuelve al estado que tenía.
+
+Es un registro, y no una llamada directa, para que funcione sin conexión: se guarda en el equipo y se reenvía.
+
 ## Patrones
 
 - **Arnés de módulo reusable**: el módulo está acoplado solo a contratos publicados, no a infraestructura

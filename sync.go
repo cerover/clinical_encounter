@@ -17,6 +17,7 @@ var SyncDaily = []func() model.Model{
 	func() model.Model { return &EndoscopyReport{} },
 	func() model.Model { return &Attachment{} },
 	func() model.Model { return &Addendum{} },
+	func() model.Model { return &Attention{} }, // el aviso de la atención se guarda aquí hasta reenviarse
 }
 
 // SyncRules dice qué baja al equipo de cada persona (D22): todas las fichas de los pacientes de su agenda de hoy
@@ -47,6 +48,9 @@ func SyncRules(patients PatientsOfUser, visits VisitsOfPatients) []dbsync.Rule {
 		{Model: SyncDaily[1], Resource: model.Resource(EndoscopyReportModel.Name), Scope: ofVisits(EndoscopyReport_.MedicalHistoryId)},
 		{Model: SyncDaily[2], Resource: model.Resource(AttachmentModel.Name), Scope: ofVisits(Attachment_.MedicalHistoryId)},
 		{Model: SyncDaily[3], Resource: model.Resource(AddendumModel.Name), Scope: ofVisits(Addendum_.MedicalHistoryId)},
+		{Model: SyncDaily[4], Resource: model.Resource(AttentionModel.Name), Scope: func(string) ([]storage.Condition, error) {
+			return inOrNone(Attention_.Id, nil), nil // no baja nada: solo se sube
+		}},
 		{Model: SyncTables[0], Resource: model.Resource(ServiceFormModel.Name)},
 	}
 }

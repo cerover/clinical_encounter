@@ -29,16 +29,29 @@ const TopicVisitCompleted = "clinical_encounter.visit.completed"
 // pantalla vuelve a leer my_agenda_result.
 const AgendaChanged = "clinical_encounter.agenda.changed"
 
-// Estados de reserva que entrega AgendaReader (contrato con appointment_booking, valores planos).
+// Estados de reserva que entrega StaffAgenda (contrato con appointment_booking, valores planos): dónde está el
+// paciente.
 const (
-	ReservationPending    = "PENDING"
-	ReservationConfirmed  = "CONFIRMED"
+	ReservationBooked     = "BOOKED" // tiene la hora y no figura como llegado
+	ReservationWaiting    = "WAITING"
+	ReservationInCare     = "IN_CARE"
 	ReservationCompleted  = "COMPLETED"
 	ReservationNoShow     = "NO_SHOW"
 	ReservationConflicted = "CONFLICTED"
 )
 
-// Attendable dice si una reserva con ese estado abre la ficha del paciente: solo la confirmada y la ya atendida.
+// Pasos de una atención (attention.step): lo que la pantalla «Ficha» le avisa al servidor.
+const (
+	StepStart = "START" // el profesional abrió la ficha del paciente
+	StepLeave = "LEAVE" // pasó a otro paciente
+)
+
+// Attendable dice si una reserva con ese estado abre la ficha del paciente. El profesional atiende aunque recepción no
+// haya marcado la llegada; solo una en conflicto se resuelve antes en recepción.
 func Attendable(reservationStatus string) bool {
-	return reservationStatus == ReservationConfirmed || reservationStatus == ReservationCompleted
+	switch reservationStatus {
+	case ReservationBooked, ReservationWaiting, ReservationInCare, ReservationCompleted, ReservationNoShow:
+		return true
+	}
+	return false
 }
