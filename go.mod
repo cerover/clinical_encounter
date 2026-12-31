@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	webtyp.com/components v0.9.7
 	webtyp.com/crud v0.1.5
-	webtyp.com/dbsync v0.3.140
+	webtyp.com/dbsync v0.3.141
 	webtyp.com/ddl v0.0.71
 	webtyp.com/document v0.1.0
 	webtyp.com/dom v0.13.50
@@ -48,7 +48,7 @@ require (
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/gamepad v0.0.6 // indirect
 	webtyp.com/icons v0.0.74 // indirect
-	webtyp.com/idempotency v0.1.49 // indirect
+	webtyp.com/idempotency v0.1.50 // indirect
 	webtyp.com/image v0.1.46 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
