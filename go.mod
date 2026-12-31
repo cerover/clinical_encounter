@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	webtyp.com/components v0.9.7
 	webtyp.com/crud v0.1.5
-	webtyp.com/dbsync v0.3.141
+	webtyp.com/dbsync v0.3.142
 	webtyp.com/ddl v0.0.71
 	webtyp.com/document v0.1.0
 	webtyp.com/dom v0.13.50
@@ -54,7 +54,7 @@ require (
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.30 // indirect
 	webtyp.com/media v0.0.71 // indirect
-	webtyp.com/outbox v0.1.88 // indirect
+	webtyp.com/outbox v0.1.89 // indirect
 	webtyp.com/preferences v0.0.49 // indirect
 	webtyp.com/print v0.0.7 // indirect
 	webtyp.com/pwa v0.3.6 // indirect
