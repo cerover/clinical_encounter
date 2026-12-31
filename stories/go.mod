@@ -2,8 +2,6 @@ module github.com/cerover/clinical_encounter/stories
 
 go 1.27.4
 
-replace github.com/cerover/clinical_encounter => ..
-
 require (
 	github.com/cerover/clinical_encounter v0.3.1
 	webtyp.com/apptest v0.0.46
