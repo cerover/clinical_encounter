@@ -1,5 +1,3 @@
-//go:build !wasm
-
 // Package stories trae las historias de usuario de la ficha clínica y la agenda del día del doctor
 // (H-ENCOUNTER-01..09). Corre con webtyp.com/apptest contra la app real.
 package stories
