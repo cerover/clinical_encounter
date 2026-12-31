@@ -3,12 +3,12 @@ module github.com/cerover/clinical_encounter/stories
 go 1.27.4
 
 require (
-	github.com/cerover/clinical_encounter v0.3.11
+	github.com/cerover/clinical_encounter v0.3.12
 	webtyp.com/apptest v0.0.54
 	webtyp.com/components v0.9.7
 	webtyp.com/components/drive v0.8.109
 	webtyp.com/lang v0.1.31
-	webtyp.com/layout v0.4.10
+	webtyp.com/layout v0.4.11
 	webtyp.com/widget v0.6.62
 )
 
