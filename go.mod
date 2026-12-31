@@ -21,7 +21,7 @@ require (
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.30
 	webtyp.com/orm v0.13.3
-	webtyp.com/pdf v0.2.6
+	webtyp.com/pdf v0.2.8
 	webtyp.com/router v0.5.34
 	webtyp.com/storage v0.3.1
 	webtyp.com/svg v0.3.59
