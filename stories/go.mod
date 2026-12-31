@@ -3,12 +3,12 @@ module github.com/cerover/clinical_encounter/stories
 go 1.27.4
 
 require (
-	github.com/cerover/clinical_encounter v0.3.13
+	github.com/cerover/clinical_encounter v0.3.14
 	webtyp.com/apptest v0.0.54
 	webtyp.com/components v0.9.7
 	webtyp.com/components/drive v0.8.109
 	webtyp.com/lang v0.1.31
-	webtyp.com/layout v0.4.12
+	webtyp.com/layout v0.4.13
 	webtyp.com/widget v0.6.62
 )
 
@@ -34,7 +34,7 @@ require (
 	webtyp.com/crud v0.1.5 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
 	webtyp.com/css v0.4.57 // indirect
-	webtyp.com/dbsync v0.3.142 // indirect
+	webtyp.com/dbsync v0.3.143 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/ddl v0.0.71 // indirect
 	webtyp.com/definitioncheck v0.0.22 // indirect
@@ -42,7 +42,7 @@ require (
 	webtyp.com/devbrowser v0.7.5 // indirect
 	webtyp.com/device v0.1.9 // indirect
 	webtyp.com/document v0.1.0 // indirect
-	webtyp.com/dom v0.13.50 // indirect
+	webtyp.com/dom v0.13.51 // indirect
 	webtyp.com/env v0.1.16 // indirect
 	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/events v0.1.25 // indirect
@@ -55,17 +55,17 @@ require (
 	webtyp.com/form v0.4.117 // indirect
 	webtyp.com/gamepad v0.0.6 // indirect
 	webtyp.com/goesm v0.1.4 // indirect
-	webtyp.com/html v0.0.47 // indirect
-	webtyp.com/icons v0.0.74 // indirect
+	webtyp.com/html v0.0.48 // indirect
+	webtyp.com/icons v0.0.75 // indirect
 	webtyp.com/idempotency v0.1.50 // indirect
-	webtyp.com/image v0.1.46 // indirect
+	webtyp.com/image v0.1.47 // indirect
 	webtyp.com/input v0.2.27 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/jsvalue v0.1.30 // indirect
 	webtyp.com/keyring v0.2.21 // indirect
 	webtyp.com/mcp v0.3.64 // indirect
-	webtyp.com/media v0.0.71 // indirect
+	webtyp.com/media v0.0.72 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/model v0.3.2 // indirect
 	webtyp.com/modfind v0.0.13 // indirect
@@ -74,20 +74,20 @@ require (
 	webtyp.com/orm v0.13.3 // indirect
 	webtyp.com/outbox v0.1.89 // indirect
 	webtyp.com/postgres v0.5.3 // indirect
-	webtyp.com/preferences v0.0.49 // indirect
+	webtyp.com/preferences v0.0.50 // indirect
 	webtyp.com/print v0.0.7 // indirect
-	webtyp.com/pwa v0.3.7 // indirect
+	webtyp.com/pwa v0.3.8 // indirect
 	webtyp.com/router v0.5.34 // indirect
 	webtyp.com/rpc v0.2.77 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/securityevent v0.0.18 // indirect
 	webtyp.com/sitec v0.2.180 // indirect
 	webtyp.com/storage v0.3.1 // indirect
-	webtyp.com/svg v0.3.59 // indirect
+	webtyp.com/svg v0.3.60 // indirect
 	webtyp.com/time v0.7.2 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/unixid v0.3.11 // indirect
-	webtyp.com/view v0.7.7 // indirect
+	webtyp.com/view v0.7.8 // indirect
 )
 
 replace github.com/cerover/clinical_encounter => ..
