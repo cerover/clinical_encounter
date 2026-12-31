@@ -3,7 +3,7 @@ module github.com/cerover/clinical_encounter/stories
 go 1.27.4
 
 require (
-	github.com/cerover/clinical_encounter v0.3.15
+	github.com/cerover/clinical_encounter v0.3.16
 	webtyp.com/apptest v0.0.54
 	webtyp.com/components v0.9.7
 	webtyp.com/components/drive v0.8.109
