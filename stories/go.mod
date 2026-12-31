@@ -3,12 +3,12 @@ module github.com/cerover/clinical_encounter/stories
 go 1.27.4
 
 require (
-	github.com/cerover/clinical_encounter v0.3.1
+	github.com/cerover/clinical_encounter v0.3.3
 	webtyp.com/apptest v0.0.46
 	webtyp.com/components v0.9.7
 	webtyp.com/components/drive v0.8.109
 	webtyp.com/lang v0.1.30
-	webtyp.com/layout v0.4.7
+	webtyp.com/layout v0.4.8
 	webtyp.com/widget v0.6.62
 )
 
@@ -62,10 +62,10 @@ require (
 	webtyp.com/input v0.2.26 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/jsvalue v0.1.29 // indirect
+	webtyp.com/jsvalue v0.1.30 // indirect
 	webtyp.com/keyring v0.2.17 // indirect
 	webtyp.com/mcp v0.3.62 // indirect
-	webtyp.com/media v0.0.66 // indirect
+	webtyp.com/media v0.0.67 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/model v0.3.2 // indirect
 	webtyp.com/modfind v0.0.12 // indirect
@@ -89,3 +89,5 @@ require (
 	webtyp.com/unixid v0.3.9 // indirect
 	webtyp.com/view v0.7.3 // indirect
 )
+
+replace github.com/cerover/clinical_encounter => ..
